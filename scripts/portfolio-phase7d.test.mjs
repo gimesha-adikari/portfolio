@@ -83,15 +83,15 @@ test("curated project identity and flagship ordering remain stable", () => {
 
     assert.deepEqual(
         flagships.map((project) => project.slug),
-        ["termstead", "pdfnest", "banking-platform"],
+        ["termstead", "platen-pdf", "banking-platform"],
     );
     assert.equal(getPortfolioProjectBySlug("termstead")?.title, "Termstead");
-    assert.equal(getPortfolioProjectBySlug("pdfnest")?.title, "Platen PDF");
-    assert.equal(getPortfolioProjectBySlug("pdfnest")?.slug, "pdfnest");
+    assert.equal(getPortfolioProjectBySlug("platen-pdf")?.title, "Platen PDF");
+    assert.equal(getPortfolioProjectBySlug("platen-pdf")?.slug, "platen-pdf");
     assert.equal(getPortfolioProjectBySlug("banking-platform")?.title, "Banking Platform");
     assert.equal(getPortfolioProjectBySlug("polyshop")?.featured, false);
     assert.equal(
-        getPortfolioProjectBySlug("pdfnest")?.repositories.map((repository) => repository.name).join(","),
+        getPortfolioProjectBySlug("platen-pdf")?.repositories.map((repository) => repository.name).join(","),
         "pdfnest,pdfnest-backend,pdfnest-worker,platen-document",
     );
     assert.equal(
@@ -118,9 +118,9 @@ test("validated case studies retain their project associations and detail routes
     const projects = getAllPortfolioProjects();
     const studies = getAllCaseStudies();
     const expectedAssociations = new Map([
-        ["modular-document-platform", "pdfnest"],
-        ["pdf-edge-case-handling", "pdfnest"],
-        ["ocr-document-extraction", "pdfnest"],
+        ["modular-document-platform", "platen-pdf"],
+        ["pdf-edge-case-handling", "platen-pdf"],
+        ["ocr-document-extraction", "platen-pdf"],
         ["modular-kyc-architecture", "banking-platform"],
         ["resilient-mobile-payments", "banking-platform"],
     ]);

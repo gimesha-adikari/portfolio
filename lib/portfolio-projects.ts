@@ -328,7 +328,7 @@ const curatedProjectData = [
         ],
     },
     {
-        slug: "pdfnest",
+        slug: "platen-pdf",
         title: "Platen PDF",
         tagline: "A multi-repository document platform that separates the web workspace, Go API, and Python processing boundary.",
         status: "active",
@@ -422,7 +422,7 @@ const curatedProjectData = [
         liveUrl: "https://platenpdf.com",
         contentNotes: [
             "The existing static screenshot paths are not tracked in this repository, so they are not promoted into the canonical model.",
-            "Platen PDF is the public product/display name; the stable portfolio route remains /projects/pdfnest.",
+            "Platen PDF is the public product/display name; the stable portfolio route remains /projects/platen-pdf.",
             "The web, API, and worker repositories retain their historical PDFNest-era names, while platen-document remains an independent local-first SDK.",
         ],
     },

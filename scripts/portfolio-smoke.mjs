@@ -144,7 +144,12 @@ check(portfolioProjects.includes('slug: "termstead"'), "Termstead is not a curat
 check(portfolioProjects.includes("technicalEvidence: termsteadTechnicalEvidence"), "Termstead technical evidence is not attached to the canonical project record");
 check(projectEvidence.includes("EVIDENCE_CLASSIFICATIONS"), "technical evidence classifications are not defined");
 check(projectEvidence.includes("validateProjectTechnicalEvidence"), "technical evidence runtime validation is missing");
-check(portfolioProjects.includes('slug: "pdfnest"'), "Platen PDF is not a curated project");
+check(portfolioProjects.includes('slug: "platen-pdf"'), "Platen PDF is not a curated project");
+const nextConfigSource = read("next.config.mjs");
+check(
+    nextConfigSource.includes("source: '/projects/pdfnest'") && nextConfigSource.includes("destination: '/projects/platen-pdf'") && nextConfigSource.includes("permanent: true"),
+    "legacy /projects/pdfnest does not permanently redirect to /projects/platen-pdf",
+);
 check(portfolioProjects.includes('title: "Platen PDF"'), "Platen PDF display identity is missing");
 check(portfolioProjects.includes('liveUrl: "https://platenpdf.com"'), "Platen PDF live URL is not canonical");
 check(portfolioProjects.includes('role: "Related standalone local-first document/OCR SDK and optional processing engine"'), "platen-document is not described as a related standalone SDK");

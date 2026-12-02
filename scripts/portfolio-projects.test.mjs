@@ -19,23 +19,23 @@ test("curated project records have unique slugs and deterministic order", () => 
     const featured = projects.filter((project) => project.featured);
 
     assert.ok(slugs.includes("termstead"));
-    assert.ok(slugs.includes("pdfnest"));
+    assert.ok(slugs.includes("platen-pdf"));
     assert.ok(slugs.includes("banking-platform"));
     assert.equal(new Set(slugs).size, slugs.length);
     assert.deepEqual(projects, [...projects].sort((a, b) => a.order - b.order));
     assert.deepEqual(
         featured.map((project) => project.slug),
-        ["termstead", "pdfnest", "banking-platform"],
+        ["termstead", "platen-pdf", "banking-platform"],
     );
 });
 
 test("Platen PDF and Banking Platform group explicit repositories", () => {
-    const pdfnest = getPortfolioProjectBySlug("pdfnest");
+    const pdfnest = getPortfolioProjectBySlug("platen-pdf");
     const banking = getPortfolioProjectBySlug("banking-platform");
 
     assert.ok(pdfnest);
     assert.equal(pdfnest.title, "Platen PDF");
-    assert.equal(pdfnest.slug, "pdfnest");
+    assert.equal(pdfnest.slug, "platen-pdf");
     assert.equal(pdfnest.liveUrl, "https://platenpdf.com");
     assert.deepEqual(
         pdfnest.repositories.slice(0, 3).map((repository) => repository.name),
@@ -60,7 +60,7 @@ test("curated project validation rejects duplicate slugs", () => {
 });
 
 test("repository facts are restricted to the curated allowlist and public records", () => {
-    const project = getPortfolioProjectBySlug("pdfnest");
+    const project = getPortfolioProjectBySlug("platen-pdf");
     assert.ok(project);
 
     const facts = [

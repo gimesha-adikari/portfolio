@@ -52,7 +52,7 @@ test("unknown note slugs and unrelated project relationships remain empty", () =
         getEngineeringNotesForProject("termstead").map((note) => note.slug),
         ["terminal-cell-width-vs-text-run-width"],
     );
-    assert.deepEqual(getEngineeringNotesForProject("pdfnest"), []);
+    assert.deepEqual(getEngineeringNotesForProject("platen-pdf"), []);
 });
 
 test("the pilot owns one MDX file and keeps broad claims out of the note", () => {

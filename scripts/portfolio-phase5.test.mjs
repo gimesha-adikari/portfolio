@@ -11,14 +11,14 @@ import {
 test("homepage flagship selection is curated and keeps grouped systems singular", () => {
     const projects = getHomepageFlagshipProjects(getAllPortfolioProjects());
     const slugs = projects.map((project) => project.slug);
-    const platenPdf = projects.filter((project) => project.slug === "pdfnest");
+    const platenPdf = projects.filter((project) => project.slug === "platen-pdf");
 
-    assert.deepEqual(slugs, ["termstead", "pdfnest", "banking-platform"]);
+    assert.deepEqual(slugs, ["termstead", "platen-pdf", "banking-platform"]);
     assert.equal(new Set(slugs).size, slugs.length);
     assert.equal(platenPdf.length, 1);
     assert.equal(projects.filter((project) => project.title === "Platen PDF").length, 1);
     assert.equal(platenPdf[0]?.title, "Platen PDF");
-    assert.equal(platenPdf[0]?.slug, "pdfnest");
+    assert.equal(platenPdf[0]?.slug, "platen-pdf");
     assert.equal(platenPdf[0]?.liveUrl, "https://platenpdf.com");
     assert.deepEqual(
         platenPdf[0]?.repositories.map((repository) => repository.name),
@@ -38,7 +38,7 @@ test("homepage engineering evidence is derived from curated project records", ()
 
     assert.deepEqual(
         evidence.map((item) => item.projectSlug),
-        ["termstead", "pdfnest", "banking-platform"],
+        ["termstead", "platen-pdf", "banking-platform"],
     );
     for (const item of evidence) {
         assert.ok(item.boundary.length > 0);
@@ -58,10 +58,10 @@ test("homepage case studies have unique curated project associations", () => {
     assert.equal(new Set(studies.map((item) => item.study.slug)).size, studies.length);
     assert.deepEqual(
         studies.map((item) => item.project.slug),
-        ["pdfnest", "pdfnest", "banking-platform"],
+        ["platen-pdf", "platen-pdf", "banking-platform"],
     );
     assert.ok(studies
-        .filter((item) => item.project.slug === "pdfnest")
+        .filter((item) => item.project.slug === "platen-pdf")
         .every((item) => item.project.title === "Platen PDF"));
     assert.ok(getAllCaseStudies()
         .filter((study) => ["modular-document-platform", "pdf-edge-case-handling"].includes(study.slug))

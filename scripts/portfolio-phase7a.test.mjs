@@ -24,7 +24,7 @@ const config = {
 test("project OG cards use curated identity and preserve repository boundaries", () => {
     const expected = new Map([
         ["termstead", "Termstead"],
-        ["pdfnest", "Platen PDF"],
+        ["platen-pdf", "Platen PDF"],
         ["banking-platform", "Banking Platform"],
         ["polyshop", "PolyShop"],
     ]);
@@ -38,8 +38,8 @@ test("project OG cards use curated identity and preserve repository boundaries",
     }
 
     assert.equal(getPortfolioProjectOgCard("definitely-unknown"), null);
-    assert.equal(getPortfolioProjectOgCard("pdfnest")?.title, "Platen PDF");
-    assert.match(getPortfolioProjectOgCard("pdfnest")?.description ?? "", /web workspace|Go API|processing/i);
+    assert.equal(getPortfolioProjectOgCard("platen-pdf")?.title, "Platen PDF");
+    assert.match(getPortfolioProjectOgCard("platen-pdf")?.description ?? "", /web workspace|Go API|processing/i);
     assert.doesNotMatch(getPortfolioProjectOgCard("polyshop")?.description ?? "", /production-ready|proven scalable/i);
 }
 );
@@ -48,11 +48,11 @@ test("homepage flagships remain portfolio-owned and PolyShop stays secondary", (
     const projects = getAllPortfolioProjects();
     assert.deepEqual(
         getHomepageFlagshipProjects(projects).map((project) => project.slug),
-        ["termstead", "pdfnest", "banking-platform"],
+        ["termstead", "platen-pdf", "banking-platform"],
     );
     assert.equal(projects.find((project) => project.slug === "polyshop")?.featured, false);
     assert.deepEqual(
-        projects.find((project) => project.slug === "pdfnest")?.repositories.map((repository) => repository.name),
+        projects.find((project) => project.slug === "platen-pdf")?.repositories.map((repository) => repository.name),
         ["pdfnest", "pdfnest-backend", "pdfnest-worker", "platen-document"],
     );
 }

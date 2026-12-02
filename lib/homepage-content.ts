@@ -25,12 +25,12 @@ export type HomepageEngineeringEvidence = {
 const homepageCaseStudySelection: readonly HomepageCaseStudySelection[] = [
     {
         slug: "modular-document-platform",
-        projectSlug: "pdfnest",
+        projectSlug: "platen-pdf",
         focus: "Platform architecture",
     },
     {
         slug: "pdf-edge-case-handling",
-        projectSlug: "pdfnest",
+        projectSlug: "platen-pdf",
         focus: "Validation and failure handling",
     },
     {

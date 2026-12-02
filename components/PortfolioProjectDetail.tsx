@@ -39,7 +39,7 @@ export function PortfolioProjectDetail({
         <article className="space-y-12 pb-20 container-xl max-w-5xl mx-auto pt-6">
             <PortfolioProjectHero project={project} />
             {project.slug === "termstead" && <TermsteadAuthoritySummary />}
-            {project.slug === "pdfnest" && <PlatenProcessingModes project={project} />}
+            {project.slug === "platen-pdf" && <PlatenProcessingModes project={project} />}
             {project.slug === "banking-platform" && project.technicalEvidence && (
                 <BankingCoreAuthority evidence={project.technicalEvidence} />
             )}
