@@ -12,7 +12,6 @@ import {
     type ProjectDiagram,
 } from "./project-diagram.ts";
 import {
-    bankingPlatformDiagram,
     platenPdfDiagram,
     portfolioDiagram,
     termsteadDiagram,
@@ -545,7 +544,6 @@ const curatedProjectData = [
         ],
         caseStudies: ["modular-kyc-architecture", "resilient-mobile-payments"],
         technicalEvidence: bankingPlatformTechnicalEvidence,
-        diagram: bankingPlatformDiagram,
         contentNotes: [
             "The curated slug is banking-platform; bank-core, bank-web, bank-service, and bank-app remain independently versioned source repositories.",
             "KYC thresholds and decision branches are source-backed policy evidence, not measured accuracy or false-rejection outcomes.",

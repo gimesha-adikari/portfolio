@@ -10,11 +10,15 @@ export function PortfolioProjectCard({
     project,
     facts = [],
     variant = "default",
+    lead = false,
 }: {
     project: PortfolioProject;
     facts?: readonly RepositoryFacts[];
     variant?: "default" | "homepage" | "secondary";
+    /** Wide homepage layout: identity left, problem and boundary right on desktop. */
+    lead?: boolean;
 }) {
+    const isLead = lead && variant === "homepage";
     const isSecondary = variant === "secondary";
     const technologies = Array.from(
         new Set(project.architecture.flatMap((block) => block.technologies)),
@@ -28,10 +32,10 @@ export function PortfolioProjectCard({
             prefetch={false}
         >
             <article
-                className={`relative h-full rounded-[14px] border border-[var(--border)] bg-[var(--surface)] ${isSecondary ? "projects-secondary-card__surface p-4 sm:p-5" : "p-5 md:p-6 transition-transform duration-300 group-hover:-translate-y-1"}`}
+                className={`relative h-full rounded-[14px] border border-[var(--border)] bg-[var(--surface)] ${isSecondary ? "projects-secondary-card__surface p-4 sm:p-5" : "p-5 md:p-6 transition-transform duration-300 group-hover:-translate-y-1"} ${isLead ? "portfolio-project-card--lead lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-x-12 lg:p-8" : ""}`}
                 aria-labelledby={titleId}
             >
-                <div className="flex flex-wrap items-center gap-2 text-xs text-[var(--muted)]">
+                <div className={`flex flex-wrap items-center gap-2 text-xs text-[var(--muted)] ${isLead ? "lg:col-start-1" : ""}`}>
                     {project.featured && (
                         <span className="inline-flex items-center gap-1 rounded-full border border-[var(--border)] bg-[var(--bg)] px-2.5 py-1 text-[var(--fg)]">
                             <span className="icon-[tabler--sparkles] size-3.5 text-[var(--accent)]" aria-hidden />
@@ -44,7 +48,7 @@ export function PortfolioProjectCard({
                     {project.category && <span>{project.category}</span>}
                 </div>
 
-                <div className={`portfolio-project-card__title-row ${isSecondary ? "mt-4" : "mt-5"} flex items-start justify-between gap-3`}>
+                <div className={`portfolio-project-card__title-row ${isSecondary ? "mt-4" : "mt-5"} flex items-start justify-between gap-3 ${isLead ? "lg:col-start-1" : ""}`}>
                     <h3
                         id={titleId}
                         className={`min-w-0 flex-1 ${isSecondary ? "text-lg sm:text-xl" : "text-xl"} font-bold tracking-tight text-[var(--fg)] transition-colors group-hover:text-[var(--accent)]`}
@@ -53,12 +57,12 @@ export function PortfolioProjectCard({
                     </h3>
                     {variant === "homepage" && <ProjectFingerprint projectSlug={project.slug} />}
                 </div>
-                <p className="mt-2 text-sm leading-relaxed text-[var(--muted)]">
+                <p className={`mt-2 text-sm leading-relaxed text-[var(--muted)] ${isLead ? "lg:col-start-1" : ""}`}>
                     {project.tagline}
                 </p>
 
                 {variant === "homepage" ? (
-                    <div className={`${isSecondary ? "mt-4" : "mt-5"} grid gap-3 text-xs text-[var(--muted)] sm:grid-cols-2`}>
+                    <div className={`${isSecondary ? "mt-4" : "mt-5"} grid gap-3 text-xs text-[var(--muted)] sm:grid-cols-2 ${isLead ? "lg:col-start-2 lg:row-span-4 lg:row-start-1 lg:mt-0 lg:gap-8 lg:self-center lg:border-l lg:border-[var(--border)] lg:pl-8" : ""}`}>
                         <div>
                             <div className="font-semibold uppercase tracking-[0.16em]">Problem</div>
                             <div className="mt-1 text-sm leading-relaxed text-[var(--fg)]">{project.problem}</div>
@@ -85,7 +89,7 @@ export function PortfolioProjectCard({
                 )}
 
                 {technologies.length > 0 && (
-                    <div className={`${isSecondary ? "mt-4" : "mt-5"} flex flex-wrap gap-2`}>
+                    <div className={`${isSecondary ? "mt-4" : "mt-5"} flex flex-wrap gap-2 ${isLead ? "lg:col-start-1" : ""}`}>
                         {technologies.map((technology) => (
                             <span
                                 key={technology}
@@ -97,7 +101,7 @@ export function PortfolioProjectCard({
                     </div>
                 )}
 
-                <div className={`${isSecondary ? "mt-5" : "mt-6"} flex items-center justify-between text-xs text-[var(--muted)]`}>
+                <div className={`${isSecondary ? "mt-5" : "mt-6"} flex items-center justify-between text-xs text-[var(--muted)] ${isLead ? "lg:col-span-full" : ""}`}>
                     {variant === "homepage" ? (
                         <span>Portfolio-owned system</span>
                     ) : (

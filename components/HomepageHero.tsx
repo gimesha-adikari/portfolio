@@ -25,11 +25,11 @@ export function HomepageHero({
                         </p>
                     </div>
 
-                    <h1 id="homepage-hero-title" className="max-w-4xl text-4xl font-extrabold leading-[1.05] tracking-tight text-[var(--fg)] md:text-6xl">
+                    <h1 id="homepage-hero-title" className="max-w-4xl text-4xl font-extrabold leading-[1.05] tracking-tight text-[var(--fg)] md:text-6xl xl:max-w-[44rem]">
                         Building software systems with clear ownership boundaries.
                     </h1>
 
-                    <p className="max-w-3xl text-base leading-relaxed text-[var(--muted)] md:text-xl">
+                    <p className="max-w-3xl text-base leading-relaxed text-[var(--muted)] md:text-xl xl:max-w-[38rem]">
                         I work across backend platforms, developer tooling, document-processing systems, and multi-client products—making state, service, and failure boundaries explicit.
                     </p>
 

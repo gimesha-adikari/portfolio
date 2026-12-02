@@ -30,7 +30,7 @@ export default async function HomePage() {
     const activityEntries = summarizeActivity(activity);
 
     return (
-        <div className="relative space-y-6 pb-12 md:space-y-8">
+        <div className="relative space-y-8 pb-16 md:space-y-12 md:pb-20">
             <div
                 aria-hidden
                 className="pointer-events-none absolute inset-x-0 top-[-18vh] h-[50vh] bg-[radial-gradient(55%_55%_at_50%_10%,color-mix(in_oklab,var(--accent),transparent_85%)_0%,transparent_64%)] opacity-70"
@@ -61,19 +61,28 @@ export default async function HomePage() {
                     </header>
 
                     {featured.length > 0 ? (
-                        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                            {featured.map((project, index) => (
-                                <Reveal
-                                    key={project.slug}
-                                    className="h-full"
-                                    delay={Math.min(index, 2) * 0.06}
-                                    duration={0.42}
-                                    fade
-                                    y={10}
-                                >
-                                    <PortfolioProjectCard project={project} variant="homepage" />
+                        <div className="homepage-featured grid gap-6 md:gap-8">
+                            {featured.slice(0, 1).map((project) => (
+                                <Reveal key={project.slug} className="homepage-featured__lead" duration={0.42} fade y={10}>
+                                    <PortfolioProjectCard project={project} variant="homepage" lead />
                                 </Reveal>
                             ))}
+                            {featured.length > 1 && (
+                                <div className="homepage-featured__row grid gap-6 md:grid-cols-2 md:gap-8">
+                                    {featured.slice(1).map((project, index) => (
+                                        <Reveal
+                                            key={project.slug}
+                                            className="h-full"
+                                            delay={Math.min(index, 2) * 0.06}
+                                            duration={0.42}
+                                            fade
+                                            y={10}
+                                        >
+                                            <PortfolioProjectCard project={project} variant="homepage" />
+                                        </Reveal>
+                                    ))}
+                                </div>
+                            )}
                         </div>
                     ) : (
                         <div className="rounded-[14px] border border-[var(--border)] bg-[var(--surface)] p-6 text-center">

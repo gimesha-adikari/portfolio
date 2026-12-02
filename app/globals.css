@@ -174,7 +174,7 @@ body::after{
 }
 
 .homepage-section {
-    padding-block: clamp(24px, 3.5vw, 40px);
+    padding-block: clamp(28px, 4.5vw, 56px);
 }
 
 .card {
@@ -1728,39 +1728,20 @@ body::after{
 }
 
 @media (min-width: 1024px) {
-    .homepage-engineering-evidence__grid {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
+    .homepage-engineering-evidence__layout {
+        display: grid;
+        grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+        gap: 3rem;
+        align-items: start;
     }
 
-    .homepage-engineering-evidence__grid::before {
-        position: absolute;
-        top: 0.68rem;
-        right: 0;
-        left: 0;
-        height: 1px;
-        background: linear-gradient(90deg, transparent, color-mix(in oklab, var(--border) 86%, transparent) 12%, color-mix(in oklab, var(--border) 86%, transparent) 88%, transparent);
-        content: "";
-        opacity: 0.7;
-    }
-
-    .homepage-engineering-evidence__item {
-        min-height: 100%;
-        padding: 1.5rem 1.5rem 0;
-        border-top: 0;
-    }
-
-    .homepage-engineering-evidence__grid > .homepage-engineering-evidence__reveal + .homepage-engineering-evidence__reveal .homepage-engineering-evidence__item {
-        border-left: 1px solid color-mix(in oklab, var(--border) 72%, transparent);
+    .homepage-engineering-evidence__header {
+        position: sticky;
+        top: 6rem;
     }
 }
 
-@media (min-width: 1280px) {
-    .homepage-engineering-evidence__item {
-        padding-inline: 1.75rem;
-    }
-}
-
-@media (min-width: 640px) and (max-width: 1023px) {
+@media (min-width: 640px) {
     .homepage-engineering-evidence__grid {
         display: block;
     }
@@ -1769,6 +1750,7 @@ body::after{
         display: grid;
         grid-template-columns: minmax(0, 1fr) 2.25rem minmax(0, 1fr);
         column-gap: clamp(0.75rem, 2vw, 1.25rem);
+        row-gap: 0.75rem;
         align-items: stretch;
         padding: 1.25rem 0 1.35rem;
     }

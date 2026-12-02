@@ -10,7 +10,7 @@ import {
 } from "../lib/project-diagram.ts";
 import { getAllPortfolioProjects, validatePortfolioProjects } from "../lib/portfolio-projects.ts";
 
-const DIAGRAM_SLUGS = ["termstead", "platen-pdf", "banking-platform", "portfolio"];
+const DIAGRAM_SLUGS = ["termstead", "platen-pdf", "portfolio"];
 
 const valid = () => ({
     caption: "Two components.",
@@ -121,9 +121,8 @@ test("every curated diagram only references nodes it declares and nothing is orp
 });
 
 test("diagrams do not claim connections the records leave out", () => {
-    const banking = getAllPortfolioProjects().find((project) => project.slug === "banking-platform").diagram;
-    const pairs = banking.edges.map((edge) => `${edge.from}>${edge.to}`).sort();
-    assert.deepEqual(pairs, ["android>core", "core>kyc", "kyc>core", "web>core"]);
+    // Banking Platform intentionally has no generated diagram: its page already opens with the authority map.
+    assert.equal(getAllPortfolioProjects().find((project) => project.slug === "banking-platform").diagram, undefined);
     const platen = getAllPortfolioProjects().find((project) => project.slug === "platen-pdf").diagram;
     assert.ok(platen.edges.every((edge) => edge.from !== "sdk" && edge.to !== "sdk"), "SDK link is not documented");
 });

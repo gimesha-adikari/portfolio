@@ -10,8 +10,8 @@ export function HomepageEngineeringEvidence({
 }) {
     return (
         <section className="homepage-section homepage-engineering-evidence" aria-labelledby="homepage-engineering-evidence-title">
-            <div className="container-xl mx-auto max-w-5xl">
-                <header className="homepage-engineering-evidence__header mb-8 max-w-3xl">
+            <div className="container-xl mx-auto max-w-5xl homepage-engineering-evidence__layout">
+                <header className="homepage-engineering-evidence__header mb-8 max-w-3xl lg:mb-0">
                     <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--accent)]">How I build</p>
                     <h2 id="homepage-engineering-evidence-title" className="mt-3 text-2xl font-semibold tracking-tight text-[var(--fg)] md:text-3xl">
                         Make boundaries visible.

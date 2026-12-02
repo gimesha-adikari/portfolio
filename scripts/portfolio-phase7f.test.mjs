@@ -82,7 +82,7 @@ test("Phase 7F correction keeps homepage rhythm content-driven and mounts theme 
         source("app/globals.css"),
     ]);
 
-    assert.match(home, /relative space-y-6 pb-12 md:space-y-8/);
+    assert.match(home, /relative space-y-8 pb-16 md:space-y-12 md:pb-20/);
     assert.doesNotMatch(home, /space-y-16 md:space-y-24/);
     assert.match(hero, /homepage-section/);
     assert.match(evidence, /homepage-section/);

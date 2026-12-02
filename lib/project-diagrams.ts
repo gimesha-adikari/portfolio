@@ -50,28 +50,6 @@ export const platenPdfDiagram = {
     ],
 } as const satisfies ProjectDiagram;
 
-export const bankingPlatformDiagram = {
-    caption: "How the web and Android clients relate to the Spring core, and how the core relates to the KYC service. Only connections described in the Banking Platform evidence are drawn.",
-    groups: [
-        { id: "core", label: "Core banking backend", caption: "Primary boundary. Owner: bank-core / Spring backend", primary: true, basis: "Core banking backend" },
-        { id: "web", label: "Web application", caption: "Owner: bank-web / Next.js web", basis: "Web application" },
-        { id: "android", label: "Android application", caption: "Owner: bank-app / Android client", basis: "Android application" },
-        { id: "kyc", label: "KYC service", caption: "Owner: bank-service / FastAPI KYC", basis: "KYC service" },
-    ],
-    nodes: [
-        { id: "web", label: "bank-web", role: "Role-gated browser workflows through a typed bank-core API boundary", technology: "Next.js · React · TypeScript", group: "web", col: 0, row: 0, basis: "Web application" },
-        { id: "android", label: "bank-app", role: "Native banking, account, KYC, wallet, and device-local security flows", technology: "Kotlin · Android · Retrofit", group: "android", col: 0, row: 1, basis: "Android application" },
-        { id: "core", label: "bank-core", role: "Authentication, authorization, banking rules, ledger, and persistence", technology: "Spring Boot · Java · MySQL · Flyway", group: "core", col: 1, row: 0.5, basis: "Core banking backend" },
-        { id: "kyc", label: "bank-service", role: "KYC component checks and aggregate verification policy", technology: "Python · FastAPI", group: "kyc", col: 2, row: 0.5, basis: "KYC service" },
-    ],
-    edges: [
-        { from: "web", to: "core", label: "JSON and multipart requests, Bearer token", basis: "Next.js web or Android to Spring API" },
-        { from: "android", to: "core", label: "JSON and multipart requests, Bearer token", basis: "Next.js web or Android to Spring API" },
-        { from: "core", to: "kyc", label: "Aggregate KYC request", basis: "Spring core to FastAPI KYC" },
-        { from: "kyc", to: "core", label: "Decision, reason codes, per-check results", basis: "KYC aggregate decision" },
-    ],
-} as const satisfies ProjectDiagram;
-
 export const portfolioDiagram = {
     caption: "How portfolio-owned content, the optional GitHub enrichment, and the presentation layer relate. Only connections described in the project record are drawn.",
     groups: [
