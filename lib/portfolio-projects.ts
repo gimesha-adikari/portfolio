@@ -6,6 +6,17 @@ import {
 import { bankingPlatformTechnicalEvidence } from "./banking-platform-evidence.ts";
 import { platenPdfTechnicalEvidence } from "./platen-pdf-evidence.ts";
 import { polyshopTechnicalEvidence } from "./polyshop-evidence.ts";
+import {
+    validateProjectDiagram,
+    validateProjectDiagramBasis,
+    type ProjectDiagram,
+} from "./project-diagram.ts";
+import {
+    bankingPlatformDiagram,
+    platenPdfDiagram,
+    portfolioDiagram,
+    termsteadDiagram,
+} from "./project-diagrams.ts";
 
 export type ProjectStatus = "active" | "complete" | "experimental";
 
@@ -79,6 +90,7 @@ export type PortfolioProject = {
     liveUrl?: string;
     contentNotes?: readonly string[];
     technicalEvidence?: ProjectTechnicalEvidence;
+    diagram?: ProjectDiagram;
     nextStep?: ProjectNextStep;
 };
 
@@ -192,6 +204,18 @@ function parseNextStep(value: unknown, path: string): ProjectNextStep | undefine
     };
 }
 
+function diagramBases(
+    architecture: readonly ArchitectureBlock[],
+    evidence: ProjectTechnicalEvidence | undefined,
+): Set<string> {
+    return new Set([
+        ...architecture.map((block) => block.boundary),
+        ...(evidence?.ownership.map((item) => item.boundary) ?? []),
+        ...(evidence?.ipc.map((item) => item.boundary) ?? []),
+        ...(evidence?.workflows?.map((item) => item.title) ?? []),
+    ]);
+}
+
 function parseProject(value: unknown, index: number): PortfolioProject {
     const path = `projects[${index}]`;
     const record = isRecord(value) ? value : {};
@@ -206,6 +230,17 @@ function parseProject(value: unknown, index: number): PortfolioProject {
     const liveUrl = optionalString(record.liveUrl, `${path}.liveUrl`);
     if (liveUrl && !/^https:\/\//i.test(liveUrl)) throw new Error(`${path}.liveUrl must use https`);
 
+    const architecture = parseArchitecture(record.architecture, `${path}.architecture`);
+    const technicalEvidence = record.technicalEvidence === undefined
+        ? undefined
+        : validateProjectTechnicalEvidence(record.technicalEvidence);
+    const diagram = record.diagram === undefined
+        ? undefined
+        : validateProjectDiagram(record.diagram, `${path}.diagram`);
+    if (diagram) {
+        validateProjectDiagramBasis(diagram, diagramBases(architecture, technicalEvidence), architecture[0]?.boundary, `${path}.diagram`);
+    }
+
     return {
         slug: requiredString(record.slug, `${path}.slug`),
         title: requiredString(record.title, `${path}.title`),
@@ -218,7 +253,7 @@ function parseProject(value: unknown, index: number): PortfolioProject {
         category: optionalString(record.category, `${path}.category`),
         problem: requiredString(record.problem, `${path}.problem`),
         constraints: stringArray(record.constraints, `${path}.constraints`),
-        architecture: parseArchitecture(record.architecture, `${path}.architecture`),
+        architecture,
         decisions: parseDecisions(record.decisions, `${path}.decisions`),
         outcomes: parseEvidence(record.outcomes, `${path}.outcomes`),
         repositories: parseRepositories(record.repositories, `${path}.repositories`),
@@ -230,9 +265,8 @@ function parseProject(value: unknown, index: number): PortfolioProject {
         contentNotes: record.contentNotes === undefined
             ? undefined
             : stringArray(record.contentNotes, `${path}.contentNotes`),
-        technicalEvidence: record.technicalEvidence === undefined
-            ? undefined
-            : validateProjectTechnicalEvidence(record.technicalEvidence),
+        technicalEvidence,
+        diagram,
         nextStep: parseNextStep(record.nextStep, `${path}.nextStep`),
     };
 }
@@ -315,6 +349,7 @@ const curatedProjectData = [
             },
         ],
         technicalEvidence: termsteadTechnicalEvidence,
+        diagram: termsteadDiagram,
         repositories: [
             {
                 name: "termstead",
@@ -367,6 +402,7 @@ const curatedProjectData = [
             },
         ],
         technicalEvidence: platenPdfTechnicalEvidence,
+        diagram: platenPdfDiagram,
         decisions: [
             {
                 decision: "Represent the frontend, Go backend, worker, and related SDK as one portfolio project with explicit repository roles.",
@@ -509,6 +545,7 @@ const curatedProjectData = [
         ],
         caseStudies: ["modular-kyc-architecture", "resilient-mobile-payments"],
         technicalEvidence: bankingPlatformTechnicalEvidence,
+        diagram: bankingPlatformDiagram,
         contentNotes: [
             "The curated slug is banking-platform; bank-core, bank-web, bank-service, and bank-app remain independently versioned source repositories.",
             "KYC thresholds and decision branches are source-backed policy evidence, not measured accuracy or false-rejection outcomes.",
@@ -759,6 +796,7 @@ const curatedProjectData = [
             },
         ],
         liveUrl: "https://www.gimesha.com",
+        diagram: portfolioDiagram,
         caseStudies: [],
         nextStep: {
             heading: "Want to talk about this work?",
