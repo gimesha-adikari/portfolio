@@ -64,3 +64,16 @@ test("homepage keeps one CTA per destination pair and the CV download", async ()
     assert.doesNotMatch(page, /Browse selected work/);
     assert.doesNotMatch(page, /toLocaleDateString/);
 });
+
+test("activity is sorted newest-first even when input order or merging disagrees", () => {
+    const entries = summarizeActivity([
+        push("1", "me/a", "2026-11-28T10:00:00Z", ["older"]),
+        push("2", "me/b", "2026-11-29T10:00:00Z", ["newer"]),
+        push("3", "me/a", "2026-11-30T10:00:00Z", ["newest"]),
+    ]);
+    assert.deepEqual(entries.map((entry) => entry.createdAt), [
+        "2026-11-30T10:00:00Z",
+        "2026-11-29T10:00:00Z",
+        "2026-11-28T10:00:00Z",
+    ]);
+});
