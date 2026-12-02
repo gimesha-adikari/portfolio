@@ -358,15 +358,16 @@ test("archive filtering matches current Labs semantics and supports reset", () =
 });
 
 test("navigation and motion smoke invariants remain source-backed", async () => {
-    const [layout, mobile, filters, skipLink, reveal, globals] = await Promise.all([
+    const [layout, mobile, filters, skipLink, motionProvider, globals] = await Promise.all([
         source("app/layout.tsx"),
         source("components/MobileNavigation.tsx"),
         source("components/ProjectsFilters.tsx"),
         source("components/SkipLink.tsx"),
-        source("components/Reveal.tsx"),
+        source("components/MotionProvider.tsx"),
         source("app/globals.css"),
     ]);
 
+    assert.match(layout, /<MotionProvider>/);
     assert.match(layout, /<SkipLink\s*\/>/);
     assert.match(layout, /<main\s+id="content"/);
     assert.match(skipLink, /href=\{href\}/);
@@ -382,7 +383,7 @@ test("navigation and motion smoke invariants remain source-backed", async () => 
     assert.doesNotMatch(filters, /\btypingTimer\b|defaultValue|>Apply</i);
     assert.match(filters, /setTimeout/);
     assert.match(filters, /clearTimeout/);
-    assert.match(reveal, /useReducedMotion/);
+    assert.match(motionProvider, /reducedMotion="user"/);
     assert.match(globals, /prefers-reduced-motion/);
 });
 

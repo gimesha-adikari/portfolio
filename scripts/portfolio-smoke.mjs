@@ -128,7 +128,8 @@ check(!filters.includes(">Apply<"), "project filters still render a redundant Ap
 check(filters.includes("value={q}"), "project search input is not controlled");
 check(filters.includes("totalCount"), "project filters do not receive an archive result count");
 check(reveal.includes('from "react"'), "Reveal still imports React types from node_modules");
-check(reveal.includes("useReducedMotion"), "Reveal does not respect reduced motion");
+check(read("components/MotionProvider.tsx").includes('reducedMotion="user"'), "motion animations do not respect reduced motion");
+check(!reveal.includes("useReducedMotion") && !motionSection.includes("useReducedMotion"), "Reveal/MotionSection branch on useReducedMotion during render (hydration mismatch)");
 check(!motionSection.includes("as any"), "MotionSection still uses a broad dynamic-element cast");
 check(globals.includes("scroll-behavior: auto"), "reduced motion does not disable smooth scrolling");
 for (const packageName of ["jquery", "lodash", "nouislider", "datatables.net", "dropzone"]) {
