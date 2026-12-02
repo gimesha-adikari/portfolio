@@ -1,4 +1,5 @@
-import type { PortfolioProject } from "@/lib/portfolio-projects";
+import type { ArchitectureBlock, PortfolioProject } from "@/lib/portfolio-projects";
+import { ProjectArchitectureMap } from "./ProjectArchitectureMap";
 
 export function PortfolioProjectContext({ project }: { project: PortfolioProject }) {
     return (
@@ -12,7 +13,7 @@ export function PortfolioProjectContext({ project }: { project: PortfolioProject
                 <p className="mt-4 text-[var(--muted)] leading-relaxed md:text-lg">{project.problem}</p>
             </section>
 
-            <section className="grid md:grid-cols-2 gap-6">
+            <section className={project.diagram ? "space-y-6" : "grid md:grid-cols-2 gap-6"}>
                 <div className="card p-6 border border-[var(--border)] bg-[var(--surface)]">
                     <h2 className="text-lg font-bold text-[var(--fg)]">Constraints</h2>
                     <ul className="mt-5 space-y-3 text-sm text-[var(--muted)]">
@@ -26,25 +27,36 @@ export function PortfolioProjectContext({ project }: { project: PortfolioProject
                 </div>
                 <div className="card p-6 border border-[var(--border)] bg-[var(--surface)]">
                     <h2 className="text-lg font-bold text-[var(--fg)]">Architecture</h2>
-                    <div className="mt-5 space-y-5">
-                        {project.architecture.map((block) => (
-                            <div key={block.boundary} className="border-b border-[var(--border)] pb-4 last:border-0 last:pb-0">
-                                <h3 className="font-semibold text-[var(--fg)]">{block.boundary}</h3>
-                                <p className="mt-1 text-sm leading-relaxed text-[var(--muted)]">{block.responsibility}</p>
-                                {block.technologies.length > 0 && (
-                                    <div className="mt-2 flex flex-wrap gap-1.5">
-                                        {block.technologies.map((technology) => (
-                                            <span key={technology} className="rounded-md bg-[var(--bg)] px-2 py-1 text-[11px] text-[var(--muted)]">
-                                                {technology}
-                                            </span>
-                                        ))}
-                                    </div>
-                                )}
-                            </div>
-                        ))}
-                    </div>
+                    {project.diagram && (
+                        <div className="mt-5">
+                            <ProjectArchitectureMap diagram={project.diagram} projectTitle={project.title} idPrefix={project.slug} />
+                        </div>
+                    )}
+                    <ArchitectureBlocks blocks={project.architecture} wide={Boolean(project.diagram)} />
                 </div>
             </section>
         </>
+    );
+}
+
+function ArchitectureBlocks({ blocks, wide }: { blocks: readonly ArchitectureBlock[]; wide: boolean }) {
+    return (
+        <div className={wide ? "mt-6 grid gap-x-8 gap-y-5 md:grid-cols-2" : "mt-5 space-y-5"}>
+            {blocks.map((block) => (
+                <div key={block.boundary} className="border-b border-[var(--border)] pb-4 last:border-0 last:pb-0">
+                    <h3 className="font-semibold text-[var(--fg)]">{block.boundary}</h3>
+                    <p className="mt-1 text-sm leading-relaxed text-[var(--muted)]">{block.responsibility}</p>
+                    {block.technologies.length > 0 && (
+                        <div className="mt-2 flex flex-wrap gap-1.5">
+                            {block.technologies.map((technology) => (
+                                <span key={technology} className="rounded-md bg-[var(--bg)] px-2 py-1 text-[11px] text-[var(--muted)]">
+                                    {technology}
+                                </span>
+                            ))}
+                        </div>
+                    )}
+                </div>
+            ))}
+        </div>
     );
 }

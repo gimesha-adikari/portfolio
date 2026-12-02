@@ -3,6 +3,7 @@ import { fetchAllRepos, fetchRecentActivity } from "@/lib/github";
 import { HomepageCaseStudies } from "@/components/HomepageCaseStudies";
 import { HomepageEngineeringEvidence } from "@/components/HomepageEngineeringEvidence";
 import { HomepageHero } from "@/components/HomepageHero";
+import { getHeroActiveSystems, getHeroStackChips } from "@/lib/hero-content";
 import { PortfolioProjectCard } from "@/components/PortfolioProjectCard";
 import { getExternalDemos, getHomepageCaseStudies, getHomepageEngineeringEvidence, getHomepageFlagshipProjects } from "@/lib/homepage-content";
 import { formatActivityDate, summarizeActivity } from "@/lib/github-activity";
@@ -35,7 +36,10 @@ export default async function HomePage() {
                 className="pointer-events-none absolute inset-x-0 top-[-18vh] h-[50vh] bg-[radial-gradient(55%_55%_at_50%_10%,color-mix(in_oklab,var(--accent),transparent_85%)_0%,transparent_64%)] opacity-70"
             />
 
-            <HomepageHero />
+            <HomepageHero
+                activeSystems={getHeroActiveSystems(allPortfolioProjects)}
+                stack={getHeroStackChips(allPortfolioProjects)}
+            />
 
             <MotionSection as="section" className="homepage-section" delay={0.08}>
                 <div className="container-xl mx-auto max-w-5xl">

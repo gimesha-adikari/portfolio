@@ -53,7 +53,7 @@ function describe(event: ActivityEventInput) {
 /**
  * Collapses raw GitHub events into display entries. Events for the same
  * repository, event type and UTC day become one entry; push events merge their
- * distinct commit subjects. Input is expected newest-first (GitHub's order).
+ * distinct commit subjects. Entries are sorted newest-first by createdAt regardless of input order.
  */
 export function summarizeActivity(events: readonly ActivityEventInput[], limit = 4): ActivityEntry[] {
     const entries = new Map<string, ActivityEntry & { type: string; action?: string }>();
@@ -85,6 +85,7 @@ export function summarizeActivity(events: readonly ActivityEventInput[], limit =
     }
 
     return Array.from(entries.values())
+        .sort((a, b) => (a.createdAt < b.createdAt ? 1 : a.createdAt > b.createdAt ? -1 : 0))
         .slice(0, limit)
         .map(({ type: _type, action: _action, commitMessages, ...entry }) => ({
             ...entry,
