@@ -116,3 +116,19 @@ test("GitHub failure leaves the curated project available without facts", async 
     assert.deepEqual(facts, []);
     assert.equal(project.title, "Termstead");
 });
+
+test("Portfolio is a curated, non-featured project with a validated next step", () => {
+    const portfolio = getPortfolioProjectBySlug("portfolio");
+
+    assert.ok(portfolio);
+    assert.equal(portfolio.featured, false);
+    assert.deepEqual(portfolio.repositories.map((repository) => repository.name), ["portfolio"]);
+    assert.ok(getCuratedRepositoryNames().has("portfolio"));
+    assert.equal(portfolio.nextStep?.href, "/contact");
+    assert.ok(portfolio.decisions.length >= 2);
+    assert.doesNotMatch(JSON.stringify(portfolio), /No GitHub description/i);
+    assert.throws(
+        () => validatePortfolioProjects([{ ...portfolio, nextStep: { ...portfolio.nextStep, href: "https://example.com" } }]),
+        /site-relative path/,
+    );
+});

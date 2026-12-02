@@ -27,16 +27,23 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
             title: resolved.project.title,
             description: resolved.project.tagline,
             path: `/projects/${resolved.project.slug}`,
+            type: "website",
+            imageAlt: `${resolved.project.title}: ${resolved.project.tagline}`,
         });
     }
 
     const title = resolved.project.story?.title ?? resolved.project.repository.name;
-    const description = resolved.project.story?.summary ?? resolved.project.repository.description ?? `Details and links for ${resolved.project.repository.name}`;
+    const repositoryDescription = resolved.project.repository.description?.trim();
+    const description = resolved.project.story?.summary
+        ?? (repositoryDescription && !/^no\s+(github\s+)?description\b/i.test(repositoryDescription) ? repositoryDescription : null)
+        ?? `Source code and details for ${resolved.project.repository.name}.`;
     return buildRouteMetadata({
         title,
         description,
         path: `/projects/${resolved.project.repository.name}`,
         ogImagePath: "/projects/opengraph-image",
+        type: "website",
+        imageAlt: `${title}: public repository on GitHub`,
     });
 }
 

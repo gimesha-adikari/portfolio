@@ -5,6 +5,7 @@ export type RouteMetadataInput = {
     description: string;
     path: string;
     ogImagePath?: string;
+    imageAlt?: string;
     type?: "website" | "article";
 };
 
@@ -19,7 +20,7 @@ export type NotFoundMetadataInput = {
 };
 
 export function buildRouteMetadataWithConfig(
-    { title, description, path, ogImagePath, type = "article" }: RouteMetadataInput,
+    { title, description, path, ogImagePath, imageAlt, type = "article" }: RouteMetadataInput,
     config: MetadataSiteConfig,
 ): Metadata {
     const url = new URL(path, config.canonicalUrl).toString();
@@ -37,13 +38,13 @@ export function buildRouteMetadataWithConfig(
             description,
             url,
             siteName: config.siteName,
-            images: [{ url: image, alt: title }],
+            images: [{ url: image, alt: imageAlt ?? title }],
         },
         twitter: {
             card: "summary_large_image",
             title: brandedTitle,
             description,
-            images: [{ url: image, alt: title }],
+            images: [{ url: image, alt: imageAlt ?? title }],
         },
     };
 }

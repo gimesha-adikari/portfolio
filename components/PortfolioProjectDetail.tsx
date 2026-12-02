@@ -116,6 +116,27 @@ export function PortfolioProjectDetail({
                 </section>
             )}
 
+            {project.nextStep && (
+                <section className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 md:p-8" aria-labelledby="project-next-step-title">
+                    <h2 id="project-next-step-title" className="text-xl font-bold text-[var(--fg)]">{project.nextStep.heading}</h2>
+                    <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[var(--muted)]">{project.nextStep.description}</p>
+                    <div className="mt-5 flex flex-wrap gap-3">
+                        <Link
+                            href={project.nextStep.href}
+                            className="inline-flex min-h-11 items-center rounded-lg bg-[var(--accent)] px-5 py-2 text-sm font-semibold text-[var(--bg)] transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+                        >
+                            {project.nextStep.label}
+                        </Link>
+                        <Link
+                            href="/projects"
+                            className="inline-flex min-h-11 items-center rounded-lg border border-[var(--border)] bg-[var(--bg)] px-5 py-2 text-sm font-semibold text-[var(--fg)] transition-colors hover:border-[var(--accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+                        >
+                            Browse all projects
+                        </Link>
+                    </div>
+                </section>
+            )}
+
             <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
         </article>
     );

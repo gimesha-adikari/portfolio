@@ -81,6 +81,17 @@ test("route metadata uses branded absolute canonical and social image URLs", () 
         ogImagePath: "/projects/termstead/opengraph-image",
         type: "article",
     }, config);
+    const website = buildRouteMetadataWithConfig({
+        title: "Portfolio",
+        description: "A site",
+        path: "/projects/portfolio",
+        type: "website",
+        imageAlt: "Portfolio: a site",
+    }, config);
+
+    assert.equal(website.openGraph.type, "website");
+    assert.equal(website.openGraph.images[0].alt, "Portfolio: a site");
+    assert.equal(website.twitter.images[0].alt, "Portfolio: a site");
 
     assert.equal(metadata.alternates.canonical, "https://www.gimesha.com/projects/termstead");
     assert.equal(metadata.openGraph.url, "https://www.gimesha.com/projects/termstead");
