@@ -6,7 +6,7 @@ function labelForStatus(status: PortfolioProject["status"]): string {
 }
 
 export function PortfolioProjectHero({ project }: { project: PortfolioProject }) {
-    const usesCompactMobileActions = project.slug === "pdfnest";
+    const usesCompactMobileActions = project.slug === "platen-pdf";
 
     return (
         <>

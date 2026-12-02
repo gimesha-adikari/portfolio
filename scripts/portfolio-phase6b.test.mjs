@@ -5,12 +5,12 @@ import test from "node:test";
 import { getFeaturedPortfolioProjects, getPortfolioProjectBySlug } from "../lib/portfolio-projects.ts";
 import { validateProjectTechnicalEvidence } from "../lib/project-evidence.ts";
 
-const platenPdf = getPortfolioProjectBySlug("pdfnest");
+const platenPdf = getPortfolioProjectBySlug("platen-pdf");
 
 test("Platen PDF has a verified multi-service technical evidence record", () => {
     assert.ok(platenPdf);
     assert.equal(platenPdf.title, "Platen PDF");
-    assert.equal(platenPdf.slug, "pdfnest");
+    assert.equal(platenPdf.slug, "platen-pdf");
     assert.ok(platenPdf.technicalEvidence);
 
     const evidence = platenPdf.technicalEvidence;
@@ -61,7 +61,7 @@ test("Platen PDF is one featured system and Termstead remains first", () => {
     const featured = getFeaturedPortfolioProjects();
 
     assert.equal(featured[0]?.slug, "termstead");
-    assert.equal(featured.filter((project) => project.slug === "pdfnest").length, 1);
+    assert.equal(featured.filter((project) => project.slug === "platen-pdf").length, 1);
     assert.equal(featured.filter((project) => project.slug === "polyshop").length, 0);
 });
 

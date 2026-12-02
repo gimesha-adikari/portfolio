@@ -2,7 +2,7 @@ type FingerprintKind = "termstead" | "platen" | "banking";
 
 function fingerprintKindForSlug(slug: string): FingerprintKind | null {
     if (slug === "termstead") return "termstead";
-    if (slug === "pdfnest") return "platen";
+    if (slug === "platen-pdf") return "platen";
     if (slug === "banking-platform") return "banking";
     return null;
 }
