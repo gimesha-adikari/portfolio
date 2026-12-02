@@ -9,7 +9,7 @@ import { getPortfolioProjectBySlug } from "./portfolio-projects.ts";
 
 export const APPROVED_ENGINEERING_DECISION_PROJECTS = [
     "termstead",
-    "pdfnest",
+    "platen-pdf",
     "banking-platform",
 ] as const;
 
@@ -88,7 +88,7 @@ const pilotDecisionOverlays = [
     },
     {
         id: "platen-response-mode-per-workload",
-        projectSlug: "pdfnest",
+        projectSlug: "platen-pdf",
         decisionTitle: "Use response mode per workload",
         question: "When should PDF work remain on the request path versus leave for a worker?",
         context: "Platen PDF exposes document tools with different result lifetimes: direct blobs, long-running jobs, and previews.",
@@ -106,7 +106,7 @@ const pilotDecisionOverlays = [
     },
     {
         id: "platen-document-optional-boundary",
-        projectSlug: "pdfnest",
+        projectSlug: "platen-pdf",
         decisionTitle: "Keep platen-document optional and standalone",
         question: "Why is platen-document related to Platen PDF without being a required service?",
         context: "The portfolio groups the web/API/worker product with a separately published document-processing SDK.",

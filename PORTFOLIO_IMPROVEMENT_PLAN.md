@@ -244,7 +244,7 @@ Hero -> flagship systems -> engineering evidence/decisions -> featured case stud
 - [x] Present Banking Platform as one system across backend, web, Android, and KYC. The homepage renders the single curated Banking Platform record and cross-stack evidence.
 - [x] Evaluate whether a fourth system has enough verified evidence for homepage promotion. PolyShop was reviewed and remains curated, secondary, experimental, and non-featured because current source evidence does not establish all README-level architecture or operational claims.
 - [x] Replace generic reliable/scalable/high-performance language with decisions, constraints, tests, or measurements in the homepage story. Deeper case-study wording remains a Phase 6 evidence task.
-- [x] Resolve PDFNest vs Platen PDF naming before marketing expansion. The public/display name is Platen PDF; the stable project slug remains `/projects/pdfnest`; historical repository names remain unchanged; `platen-document` is a related standalone local-first SDK.
+- [x] Resolve PDFNest vs Platen PDF naming before marketing expansion. The public/display name is Platen PDF; the canonical project slug is `/projects/platen-pdf` (updated after this phase; `/projects/pdfnest` and nested paths permanently redirect via `next.config.mjs`); historical repository names remain unchanged; `platen-document` is a related standalone local-first SDK.
 
 Exit: visitors can understand the strongest engineering areas without reading GitHub statistics.
 

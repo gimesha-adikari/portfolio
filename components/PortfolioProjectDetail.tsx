@@ -39,7 +39,7 @@ export function PortfolioProjectDetail({
         <article className="space-y-12 pb-20 container-xl max-w-5xl mx-auto pt-6">
             <PortfolioProjectHero project={project} />
             {project.slug === "termstead" && <TermsteadAuthoritySummary />}
-            {project.slug === "pdfnest" && <PlatenProcessingModes project={project} />}
+            {project.slug === "platen-pdf" && <PlatenProcessingModes project={project} />}
             {project.slug === "banking-platform" && project.technicalEvidence && (
                 <BankingCoreAuthority evidence={project.technicalEvidence} />
             )}
@@ -113,6 +113,27 @@ export function PortfolioProjectDetail({
                     <ul className="mt-4 space-y-2 text-sm text-[var(--muted)]">
                         {project.contentNotes.map((note) => <li key={note}>{note}</li>)}
                     </ul>
+                </section>
+            )}
+
+            {project.nextStep && (
+                <section className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 md:p-8" aria-labelledby="project-next-step-title">
+                    <h2 id="project-next-step-title" className="text-xl font-bold text-[var(--fg)]">{project.nextStep.heading}</h2>
+                    <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[var(--muted)]">{project.nextStep.description}</p>
+                    <div className="mt-5 flex flex-wrap gap-3">
+                        <Link
+                            href={project.nextStep.href}
+                            className="inline-flex min-h-11 items-center rounded-lg bg-[var(--accent)] px-5 py-2 text-sm font-semibold text-[var(--bg)] transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+                        >
+                            {project.nextStep.label}
+                        </Link>
+                        <Link
+                            href="/projects"
+                            className="inline-flex min-h-11 items-center rounded-lg border border-[var(--border)] bg-[var(--bg)] px-5 py-2 text-sm font-semibold text-[var(--fg)] transition-colors hover:border-[var(--accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+                        >
+                            Browse all projects
+                        </Link>
+                    </div>
                 </section>
             )}
 

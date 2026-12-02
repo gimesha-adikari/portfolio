@@ -117,6 +117,6 @@ test("Phase 7F correction keeps the header usable at tablet width", async () => 
 test("Phase 7F keeps dynamic homepage activity dates readable", async () => {
     const home = await source("app/page.tsx");
 
-    assert.match(home, /<time dateTime=\{event\.created_at\} className="w-20 shrink-0 text-xs font-mono text-\[var\(--muted\)\]"/);
-    assert.doesNotMatch(home, /<time dateTime=\{event\.created_at\} className="[^\"]*opacity-70/);
+    assert.match(home, /<time dateTime=\{entry\.createdAt\} className="w-24 shrink-0 text-xs font-mono text-\[var\(--muted\)\]"/);
+    assert.doesNotMatch(home, /<time dateTime=\{entry\.createdAt\} className="[^\"]*opacity-70/);
 });

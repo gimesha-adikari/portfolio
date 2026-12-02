@@ -25,12 +25,12 @@ export type HomepageEngineeringEvidence = {
 const homepageCaseStudySelection: readonly HomepageCaseStudySelection[] = [
     {
         slug: "modular-document-platform",
-        projectSlug: "pdfnest",
+        projectSlug: "platen-pdf",
         focus: "Platform architecture",
     },
     {
         slug: "pdf-edge-case-handling",
-        projectSlug: "pdfnest",
+        projectSlug: "platen-pdf",
         focus: "Validation and failure handling",
     },
     {
@@ -90,4 +90,76 @@ export function getHomepageCaseStudies(
         if (!study || !project) return [];
         return [{ study, project, focus }];
     });
+}
+
+export type ExternalDemo = {
+    key: string;
+    label: string;
+    href: string;
+    host: string;
+    description: string | null;
+};
+
+type DemoRepository = {
+    name: string;
+    fullName?: string;
+    description: string | null;
+    homepage?: string | null;
+};
+
+const DOMAIN_SUFFIX = /\.(?:github\.io|vercel\.app|netlify\.app|pages\.dev|com|net|org|io|dev|app|lk|xyz|co)$/i;
+
+function normalizeHost(host: string) {
+    return host.toLowerCase().replace(/^www\./, "");
+}
+
+/** "entrelis.com" -> "Entrelis", "gimesha-adikari.github.io" -> "Gimesha Adikari". */
+export function humanizeDemoName(name: string) {
+    const base = name.trim().replace(DOMAIN_SUFFIX, "");
+    const words = base.split(/[-_.\s]+/).filter(Boolean);
+    if (words.length === 0) return name;
+    return words.map((word) => word.charAt(0).toUpperCase() + word.slice(1)).join(" ");
+}
+
+/**
+ * External demo links for the homepage. Skips repositories already surfaced as
+ * curated systems, links without a valid http(s) URL, and any link that points
+ * back at this site.
+ */
+export function getExternalDemos(
+    repos: readonly DemoRepository[],
+    excludedRepoNames: ReadonlySet<string>,
+    siteUrl: string,
+    limit = 4,
+): ExternalDemo[] {
+    const ownHost = normalizeHost(new URL(siteUrl).host);
+    const demos: ExternalDemo[] = [];
+    const seenHosts = new Set<string>();
+
+    for (const repo of repos) {
+        if (excludedRepoNames.has(repo.name) || !repo.homepage) continue;
+
+        let url: URL;
+        try {
+            url = new URL(repo.homepage);
+        } catch {
+            continue;
+        }
+        if (url.protocol !== "https:" && url.protocol !== "http:") continue;
+
+        const host = normalizeHost(url.host);
+        if (host === ownHost || seenHosts.has(host)) continue;
+        seenHosts.add(host);
+
+        demos.push({
+            key: repo.fullName || repo.name,
+            label: humanizeDemoName(repo.name),
+            href: url.toString(),
+            host,
+            description: repo.description?.trim() || null,
+        });
+        if (demos.length >= limit) break;
+    }
+
+    return demos;
 }

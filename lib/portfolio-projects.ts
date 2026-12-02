@@ -51,6 +51,13 @@ export type RepositoryFacts = {
     defaultBranch?: string;
 };
 
+export type ProjectNextStep = {
+    heading: string;
+    description: string;
+    label: string;
+    href: string;
+};
+
 export type PortfolioProject = {
     slug: string;
     title: string;
@@ -72,6 +79,7 @@ export type PortfolioProject = {
     liveUrl?: string;
     contentNotes?: readonly string[];
     technicalEvidence?: ProjectTechnicalEvidence;
+    nextStep?: ProjectNextStep;
 };
 
 const PROJECT_STATUSES: readonly ProjectStatus[] = ["active", "complete", "experimental"];
@@ -170,6 +178,20 @@ function parseScreenshots(value: unknown, path: string): ProjectImage[] | undefi
     });
 }
 
+function parseNextStep(value: unknown, path: string): ProjectNextStep | undefined {
+    if (value === undefined) return undefined;
+    const record = isRecord(value) ? value : {};
+    const href = requiredString(record.href, `${path}.href`);
+    if (!href.startsWith("/") || href.startsWith("//")) throw new Error(`${path}.href must be a site-relative path`);
+
+    return {
+        heading: requiredString(record.heading, `${path}.heading`),
+        description: requiredString(record.description, `${path}.description`),
+        label: requiredString(record.label, `${path}.label`),
+        href,
+    };
+}
+
 function parseProject(value: unknown, index: number): PortfolioProject {
     const path = `projects[${index}]`;
     const record = isRecord(value) ? value : {};
@@ -211,6 +233,7 @@ function parseProject(value: unknown, index: number): PortfolioProject {
         technicalEvidence: record.technicalEvidence === undefined
             ? undefined
             : validateProjectTechnicalEvidence(record.technicalEvidence),
+        nextStep: parseNextStep(record.nextStep, `${path}.nextStep`),
     };
 }
 
@@ -305,7 +328,7 @@ const curatedProjectData = [
         ],
     },
     {
-        slug: "pdfnest",
+        slug: "platen-pdf",
         title: "Platen PDF",
         tagline: "A multi-repository document platform that separates the web workspace, Go API, and Python processing boundary.",
         status: "active",
@@ -399,7 +422,7 @@ const curatedProjectData = [
         liveUrl: "https://platenpdf.com",
         contentNotes: [
             "The existing static screenshot paths are not tracked in this repository, so they are not promoted into the canonical model.",
-            "Platen PDF is the public product/display name; the stable portfolio route remains /projects/pdfnest.",
+            "Platen PDF is the public product/display name; the stable portfolio route remains /projects/platen-pdf.",
             "The web, API, and worker repositories retain their historical PDFNest-era names, while platen-document remains an independent local-first SDK.",
         ],
     },
@@ -663,6 +686,86 @@ const curatedProjectData = [
             },
         ],
         caseStudies: ["browser-rendering-optimization"],
+    },
+    {
+        slug: "portfolio",
+        title: "Portfolio",
+        tagline: "The source for www.gimesha.com: a Next.js portfolio where portfolio-owned content, not GitHub data, defines projects, case studies, and metadata.",
+        status: "active",
+        featured: false,
+        order: 70,
+        role: "Design and development",
+        category: "Personal site / content architecture",
+        problem: "Present engineering work on a site where project identity and narrative stay under the author's control, while GitHub remains an optional source of public facts and never a content-management system.",
+        constraints: [
+            "Project identity, order, and story must come from portfolio-owned records rather than repository discovery.",
+            "Every project route must still render when GitHub is unavailable.",
+            "Private repositories must not be reachable through any public data path.",
+            "Content errors should fail loudly at build time instead of shipping a broken page.",
+        ],
+        architecture: [
+            {
+                boundary: "Content layer",
+                responsibility: "Hold validated TypeScript project records, YAML case studies, and MDX engineering notes as the authoritative portfolio content.",
+                technologies: ["TypeScript", "YAML", "MDX"],
+            },
+            {
+                boundary: "Presentation",
+                responsibility: "Render normalized project and case-study models through App Router routes, with Tailwind-based styling and Framer Motion for page motion.",
+                technologies: ["Next.js 16", "React 19", "Tailwind CSS v4", "FlyonUI", "Framer Motion"],
+            },
+            {
+                boundary: "GitHub enrichment",
+                responsibility: "Supply optional public repository facts for the repositories a project explicitly lists; failures fall back to curated content.",
+                technologies: ["GitHub REST API"],
+            },
+            {
+                boundary: "Delivery and checks",
+                responsibility: "Generate sitemap, robots, and branded Open Graph images from local models, apply baseline security headers, and run lint, type, test, and build checks in CI.",
+                technologies: ["GitHub Actions", "Node.js test runner"],
+            },
+        ],
+        decisions: [
+            {
+                decision: "Resolve curated project records before any GitHub repository data.",
+                rationale: "The project resolver looks up a portfolio-owned record first and treats GitHub facts as optional, so a repository never becomes a featured project by existing and an API failure only removes enrichment.",
+            },
+            {
+                decision: "Make public-only repository access structural rather than a filter.",
+                rationale: "Repository facts are mapped only when GitHub reports the repository as not private, missing privacy metadata is treated as private, and facts are matched against the repository names each project lists.",
+            },
+            {
+                decision: "Validate content when it is loaded and fail the build on bad data.",
+                rationale: "Project records and case-study YAML pass through runtime validators that check required fields, https URLs, duplicate slugs, and ordering, so malformed content is caught before deployment.",
+            },
+        ],
+        outcomes: [
+            {
+                label: "Checks that run on every change",
+                description: "A GitHub Actions workflow runs lint, TypeScript, the repository test suite, and a production build with GitHub enrichment disabled.",
+                source: ".github/workflows/ci.yml",
+            },
+            {
+                label: "Baseline response headers",
+                description: "The Next.js configuration applies nosniff, referrer-policy, permissions-policy, and frame-deny headers to every route. A Content-Security-Policy is deliberately not enforced yet.",
+                source: "next.config.mjs",
+            },
+        ],
+        repositories: [
+            {
+                name: "portfolio",
+                role: "Portfolio site source, content records, and routes",
+                url: "https://github.com/gimesha-adikari/portfolio",
+            },
+        ],
+        liveUrl: "https://www.gimesha.com",
+        caseStudies: [],
+        nextStep: {
+            heading: "Want to talk about this work?",
+            description: "If you are hiring or want to discuss how this site or the other projects were built, get in touch or browse the rest of the selected work.",
+            label: "Contact me",
+            href: "/contact",
+        },
     },
 ] as const satisfies readonly PortfolioProject[];
 

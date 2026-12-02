@@ -128,7 +128,8 @@ check(!filters.includes(">Apply<"), "project filters still render a redundant Ap
 check(filters.includes("value={q}"), "project search input is not controlled");
 check(filters.includes("totalCount"), "project filters do not receive an archive result count");
 check(reveal.includes('from "react"'), "Reveal still imports React types from node_modules");
-check(reveal.includes("useReducedMotion"), "Reveal does not respect reduced motion");
+check(read("components/MotionProvider.tsx").includes('reducedMotion="user"'), "motion animations do not respect reduced motion");
+check(!reveal.includes("useReducedMotion") && !motionSection.includes("useReducedMotion"), "Reveal/MotionSection branch on useReducedMotion during render (hydration mismatch)");
 check(!motionSection.includes("as any"), "MotionSection still uses a broad dynamic-element cast");
 check(globals.includes("scroll-behavior: auto"), "reduced motion does not disable smooth scrolling");
 for (const packageName of ["jquery", "lodash", "nouislider", "datatables.net", "dropzone"]) {
@@ -143,7 +144,12 @@ check(portfolioProjects.includes('slug: "termstead"'), "Termstead is not a curat
 check(portfolioProjects.includes("technicalEvidence: termsteadTechnicalEvidence"), "Termstead technical evidence is not attached to the canonical project record");
 check(projectEvidence.includes("EVIDENCE_CLASSIFICATIONS"), "technical evidence classifications are not defined");
 check(projectEvidence.includes("validateProjectTechnicalEvidence"), "technical evidence runtime validation is missing");
-check(portfolioProjects.includes('slug: "pdfnest"'), "Platen PDF is not a curated project");
+check(portfolioProjects.includes('slug: "platen-pdf"'), "Platen PDF is not a curated project");
+const nextConfigSource = read("next.config.mjs");
+check(
+    nextConfigSource.includes("source: '/projects/pdfnest'") && nextConfigSource.includes("destination: '/projects/platen-pdf'") && nextConfigSource.includes("permanent: true"),
+    "legacy /projects/pdfnest does not permanently redirect to /projects/platen-pdf",
+);
 check(portfolioProjects.includes('title: "Platen PDF"'), "Platen PDF display identity is missing");
 check(portfolioProjects.includes('liveUrl: "https://platenpdf.com"'), "Platen PDF live URL is not canonical");
 check(portfolioProjects.includes('role: "Related standalone local-first document/OCR SDK and optional processing engine"'), "platen-document is not described as a related standalone SDK");

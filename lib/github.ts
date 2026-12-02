@@ -115,7 +115,7 @@ export type GitHubActivityEvent = {
     type: string;
     created_at: string;
     repo: { name: string };
-    payload: { action?: string; ref_type?: string };
+    payload: { action?: string; ref_type?: string; commits?: { message: string }[] };
 };
 
 function mapRepo(value: unknown): Repo {
@@ -335,6 +335,10 @@ function mapActivity(value: unknown): GitHubActivityEvent | null {
         ? {
             action: typeof value.payload.action === "string" ? value.payload.action : undefined,
             ref_type: typeof value.payload.ref_type === "string" ? value.payload.ref_type : undefined,
+            commits: Array.isArray(value.payload.commits)
+                ? value.payload.commits.flatMap((commit) =>
+                    isRecord(commit) && typeof commit.message === "string" ? [{ message: commit.message }] : [])
+                : undefined,
         }
         : {};
 
@@ -344,13 +348,13 @@ function mapActivity(value: unknown): GitHubActivityEvent | null {
 export async function fetchRecentActivity(): Promise<GitHubActivityEvent[]> {
     const username = process.env.GITHUB_USERNAME!;
     try {
-        const events = await gh<unknown>(`/users/${encodeURIComponent(username)}/events/public?per_page=10`, { revalidate: 3600 });
+        const events = await gh<unknown>(`/users/${encodeURIComponent(username)}/events/public?per_page=30`, { revalidate: 3600 });
         return Array.isArray(events) ? events.flatMap((event) => {
             const mapped = mapActivity(event);
             return mapped ? [mapped] : [];
         }) : [];
     } catch {
-        const events = await ghPublic<unknown>(`/users/${encodeURIComponent(username)}/events/public?per_page=10`, 3600);
+        const events = await ghPublic<unknown>(`/users/${encodeURIComponent(username)}/events/public?per_page=30`, 3600);
         return Array.isArray(events) ? events.flatMap((event) => {
             const mapped = mapActivity(event);
             return mapped ? [mapped] : [];

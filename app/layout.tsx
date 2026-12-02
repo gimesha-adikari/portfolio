@@ -3,6 +3,7 @@ import "./globals.css";
 import { Footer } from "@/components/Footer";
 import { Inter } from "next/font/google";
 import Header from "@/components/Header";
+import MotionProvider from "@/components/MotionProvider";
 import SkipLink from "@/components/SkipLink";
 import { siteConfig } from "@/lib/siteConfig";
 
@@ -45,15 +46,17 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <body className="min-h-[100svh] antialiased">
         <SkipLink />
 
-        <div className="min-h-full bg-[var(--bg)]">
-            <Header />
-            <main id="content" tabIndex={-1} className="flex-1 section">
-                <div className="container-xl">
-                    {children}
-                </div>
-            </main>
-            <Footer />
-        </div>
+        <MotionProvider>
+            <div className="min-h-full bg-[var(--bg)]">
+                <Header />
+                <main id="content" tabIndex={-1} className="flex-1 section">
+                    <div className="container-xl">
+                        {children}
+                    </div>
+                </main>
+                <Footer />
+            </div>
+        </MotionProvider>
 
         </body>
         </html>

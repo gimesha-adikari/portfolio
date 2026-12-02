@@ -8,6 +8,13 @@ const baselineSecurityHeaders = [
 ]
 
 const nextConfig = {
+    async redirects() {
+        return [
+            // Legacy slug from before the Platen PDF rename; covers the project page and its nested/OG routes.
+            { source: '/projects/pdfnest', destination: '/projects/platen-pdf', permanent: true },
+            { source: '/projects/pdfnest/:path*', destination: '/projects/platen-pdf/:path*', permanent: true },
+        ]
+    },
     async headers() {
         return [
             {

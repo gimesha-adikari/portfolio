@@ -53,7 +53,7 @@ function dependencies(overrides = {}) {
 }
 
 test("resolver returns curated Termstead, Platen PDF, and Banking Platform records first", async () => {
-    for (const slug of ["termstead", "pdfnest", "banking-platform"]) {
+    for (const slug of ["termstead", "platen-pdf", "banking-platform"]) {
         const result = await resolveProject(slug, dependencies());
         assert.equal(result?.kind, "curated");
         assert.equal(result?.project.slug, slug);
@@ -88,8 +88,8 @@ test("resolver returns null for unknown slugs and preserves curated identity on 
 
 test("archive data cannot override a curated project identity", async () => {
     const result = await resolveProject(
-        "pdfnest",
-        dependencies({ getArchiveProject: async () => archiveProject("pdfnest") }),
+        "platen-pdf",
+        dependencies({ getArchiveProject: async () => archiveProject("platen-pdf") }),
     );
     assert.equal(result?.kind, "curated");
     assert.equal(result?.project.title, "Platen PDF");
@@ -161,7 +161,7 @@ test("about YAML normalization keeps typed sections and ignores malformed entrie
             { title: "Missing description" },
         ],
         selected_work: [
-            { title: "Platen PDF", description: "Documents", link: "/projects/pdfnest" },
+            { title: "Platen PDF", description: "Documents", link: "/projects/platen-pdf" },
             { title: "Missing description", link: 42 },
         ],
         certifications: [{ title: "CS50x", issuer: "HarvardX" }],
@@ -173,7 +173,7 @@ test("about YAML normalization keeps typed sections and ignores malformed entrie
     assert.deepEqual(parsed.selected_work, [{
         title: "Platen PDF",
         description: "Documents",
-        link: "/projects/pdfnest",
+        link: "/projects/platen-pdf",
     }]);
     assert.deepEqual(parsed.certifications, [{ title: "CS50x", issuer: "HarvardX" }]);
     assert.deepEqual(parseAboutData(null), {});

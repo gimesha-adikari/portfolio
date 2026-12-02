@@ -6,7 +6,7 @@ function labelForStatus(status: PortfolioProject["status"]): string {
 }
 
 export function PortfolioProjectHero({ project }: { project: PortfolioProject }) {
-    const usesCompactMobileActions = project.slug === "pdfnest";
+    const usesCompactMobileActions = project.slug === "platen-pdf";
 
     return (
         <>
@@ -52,7 +52,7 @@ export function PortfolioProjectHero({ project }: { project: PortfolioProject })
                     )}
                     <div>
                         <dt className="text-xs font-semibold uppercase tracking-wider text-[var(--muted)]">Sources</dt>
-                        <dd className="mt-1.5 font-medium text-sm text-[var(--fg)]">{project.repositories.length} grouped repositories</dd>
+                        <dd className="mt-1.5 font-medium text-sm text-[var(--fg)]">{project.repositories.length === 1 ? "1 repository" : `${project.repositories.length} grouped repositories`}</dd>
                     </div>
                 </dl>
 

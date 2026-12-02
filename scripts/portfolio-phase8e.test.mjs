@@ -15,7 +15,7 @@ const {
 const decisions = getAllEngineeringDecisions();
 
 test("the pilot contains only the three approved project groups", () => {
-    assert.deepEqual(APPROVED_ENGINEERING_DECISION_PROJECTS, ["termstead", "pdfnest", "banking-platform"]);
+    assert.deepEqual(APPROVED_ENGINEERING_DECISION_PROJECTS, ["termstead", "platen-pdf", "banking-platform"]);
     assert.deepEqual([...new Set(decisions.map((decision) => decision.projectSlug))], APPROVED_ENGINEERING_DECISION_PROJECTS);
     assert.equal(decisions.length, 6);
     assert.equal(decisions.some((decision) => decision.projectSlug === "polyshop"), false);
@@ -26,7 +26,7 @@ test("every pilot decision has a stable id and valid curated project association
     assert.equal(new Set(ids).size, ids.length);
     assert.ok(ids.every((id) => /^[a-z0-9-]+$/.test(id)));
 
-    const projects = new Set(["termstead", "pdfnest", "banking-platform"]);
+    const projects = new Set(["termstead", "platen-pdf", "banking-platform"]);
     assert.ok(decisions.every((decision) => projects.has(decision.projectSlug)));
     assert.ok(decisions.every((decision) => decision.projectTitle.length > 0));
 });
@@ -92,7 +92,7 @@ test("pilot records do not publish unsupported broad claims", () => {
 
 test("approved project relationship helper excludes PolyShop", () => {
     assert.equal(hasEngineeringDecisions("termstead"), true);
-    assert.equal(hasEngineeringDecisions("pdfnest"), true);
+    assert.equal(hasEngineeringDecisions("platen-pdf"), true);
     assert.equal(hasEngineeringDecisions("banking-platform"), true);
     assert.equal(hasEngineeringDecisions("polyshop"), false);
     assert.equal(getEngineeringDecisionsForProject("polyshop").length, 0);

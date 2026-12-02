@@ -83,15 +83,15 @@ test("curated project identity and flagship ordering remain stable", () => {
 
     assert.deepEqual(
         flagships.map((project) => project.slug),
-        ["termstead", "pdfnest", "banking-platform"],
+        ["termstead", "platen-pdf", "banking-platform"],
     );
     assert.equal(getPortfolioProjectBySlug("termstead")?.title, "Termstead");
-    assert.equal(getPortfolioProjectBySlug("pdfnest")?.title, "Platen PDF");
-    assert.equal(getPortfolioProjectBySlug("pdfnest")?.slug, "pdfnest");
+    assert.equal(getPortfolioProjectBySlug("platen-pdf")?.title, "Platen PDF");
+    assert.equal(getPortfolioProjectBySlug("platen-pdf")?.slug, "platen-pdf");
     assert.equal(getPortfolioProjectBySlug("banking-platform")?.title, "Banking Platform");
     assert.equal(getPortfolioProjectBySlug("polyshop")?.featured, false);
     assert.equal(
-        getPortfolioProjectBySlug("pdfnest")?.repositories.map((repository) => repository.name).join(","),
+        getPortfolioProjectBySlug("platen-pdf")?.repositories.map((repository) => repository.name).join(","),
         "pdfnest,pdfnest-backend,pdfnest-worker,platen-document",
     );
     assert.equal(
@@ -118,9 +118,9 @@ test("validated case studies retain their project associations and detail routes
     const projects = getAllPortfolioProjects();
     const studies = getAllCaseStudies();
     const expectedAssociations = new Map([
-        ["modular-document-platform", "pdfnest"],
-        ["pdf-edge-case-handling", "pdfnest"],
-        ["ocr-document-extraction", "pdfnest"],
+        ["modular-document-platform", "platen-pdf"],
+        ["pdf-edge-case-handling", "platen-pdf"],
+        ["ocr-document-extraction", "platen-pdf"],
         ["modular-kyc-architecture", "banking-platform"],
         ["resilient-mobile-payments", "banking-platform"],
     ]);
@@ -358,15 +358,16 @@ test("archive filtering matches current Labs semantics and supports reset", () =
 });
 
 test("navigation and motion smoke invariants remain source-backed", async () => {
-    const [layout, mobile, filters, skipLink, reveal, globals] = await Promise.all([
+    const [layout, mobile, filters, skipLink, motionProvider, globals] = await Promise.all([
         source("app/layout.tsx"),
         source("components/MobileNavigation.tsx"),
         source("components/ProjectsFilters.tsx"),
         source("components/SkipLink.tsx"),
-        source("components/Reveal.tsx"),
+        source("components/MotionProvider.tsx"),
         source("app/globals.css"),
     ]);
 
+    assert.match(layout, /<MotionProvider>/);
     assert.match(layout, /<SkipLink\s*\/>/);
     assert.match(layout, /<main\s+id="content"/);
     assert.match(skipLink, /href=\{href\}/);
@@ -382,7 +383,7 @@ test("navigation and motion smoke invariants remain source-backed", async () => 
     assert.doesNotMatch(filters, /\btypingTimer\b|defaultValue|>Apply</i);
     assert.match(filters, /setTimeout/);
     assert.match(filters, /clearTimeout/);
-    assert.match(reveal, /useReducedMotion/);
+    assert.match(motionProvider, /reducedMotion="user"/);
     assert.match(globals, /prefers-reduced-motion/);
 });
 

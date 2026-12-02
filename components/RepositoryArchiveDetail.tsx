@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { ProjectCover } from "@/components/ProjectCover";
 import Reveal from "@/components/Reveal";
 import type { RepositoryArchiveProject } from "@/lib/portfolio-resolver-core";
 
@@ -13,11 +14,23 @@ function formatDate(value?: string | null): string {
     return Number.isNaN(date.getTime()) ? value : dateFormatter.format(date);
 }
 
+const PLACEHOLDER_DESCRIPTION = /^\s*no\s+(github\s+)?description\b/i;
+
+function usableDescription(value?: string | null): string | null {
+    const trimmed = value?.trim();
+    return trimmed && !PLACEHOLDER_DESCRIPTION.test(trimmed) ? trimmed : null;
+}
+
 export function RepositoryArchiveDetail({ archive }: { archive: RepositoryArchiveProject }) {
     const { repository: repo, story } = archive;
     const title = story?.title ?? repo.name;
-    const description = story?.summary ?? repo.description ?? `Details and links for ${repo.name}`;
+    const repoDescription = usableDescription(repo.description);
+    const description = usableDescription(story?.summary) ?? repoDescription ?? `Source code and details for ${repo.name}.`;
     const safeLicense = repo.license || "No license";
+    const hasLicense = Boolean(repo.license) && repo.license !== "NOASSERTION";
+    const repositoryLabel = [repo.archived ? "Archived public repository" : "Public repository", hasLicense ? repo.license : null]
+        .filter(Boolean)
+        .join(" · ");
     const architecture = story?.architecture?.items ?? [];
     const jsonLd = {
         "@context": "https://schema.org",
@@ -46,7 +59,7 @@ export function RepositoryArchiveDetail({ archive }: { archive: RepositoryArchiv
                         <div className="flex-1 min-w-0">
                             <div className="inline-flex items-center gap-2 px-3 py-1 border border-[var(--border)] bg-[var(--surface)] rounded-full text-xs font-medium text-[var(--fg)] shadow-sm">
                                 <span className="icon-[tabler--brand-github] size-4 text-[var(--accent)]" aria-hidden />
-                                Repository archive · Public · {safeLicense}
+                                {repositoryLabel}
                             </div>
                             <h1 className="mt-5 text-4xl md:text-5xl lg:text-6xl font-extrabold leading-[1.1] tracking-tight text-[var(--fg)]">{title}</h1>
                             <p className="mt-4 text-lg text-[var(--muted)] max-w-2xl leading-relaxed">{description}</p>
@@ -55,14 +68,18 @@ export function RepositoryArchiveDetail({ archive }: { archive: RepositoryArchiv
                                 <span className="border border-[var(--border)] bg-[color-mix(in_oklab,var(--surface)_60%,transparent)] rounded-lg px-3 py-1.5 inline-flex items-center gap-1.5 shadow-sm">
                                     <span className="icon-[tabler--clock] size-4" aria-hidden /> Updated {formatDate(repo.updatedAt)}
                                 </span>
+                                {repo.forks > 0 && (
+                                    <span className="border border-[var(--border)] bg-[color-mix(in_oklab,var(--surface)_60%,transparent)] rounded-lg px-3 py-1.5 inline-flex items-center gap-1.5 shadow-sm">
+                                        <span className="icon-[tabler--git-fork] size-4" aria-hidden /> {numberFormatter.format(repo.forks)} {repo.forks === 1 ? "fork" : "forks"}
+                                    </span>
+                                )}
+                                {repo.stars > 0 && (
+                                    <span className="border border-[var(--border)] bg-[color-mix(in_oklab,var(--surface)_60%,transparent)] rounded-lg px-3 py-1.5 inline-flex items-center gap-1.5 shadow-sm">
+                                        <span className="icon-[tabler--star] size-4" aria-hidden /> {numberFormatter.format(repo.stars)} {repo.stars === 1 ? "star" : "stars"}
+                                    </span>
+                                )}
                                 <span className="border border-[var(--border)] bg-[color-mix(in_oklab,var(--surface)_60%,transparent)] rounded-lg px-3 py-1.5 inline-flex items-center gap-1.5 shadow-sm">
-                                    <span className="icon-[tabler--git-fork] size-4" aria-hidden /> {numberFormatter.format(repo.forks)}
-                                </span>
-                                <span className="border border-[var(--border)] bg-[color-mix(in_oklab,var(--surface)_60%,transparent)] rounded-lg px-3 py-1.5 inline-flex items-center gap-1.5 shadow-sm">
-                                    <span className="icon-[tabler--star] size-4" aria-hidden /> {numberFormatter.format(repo.stars)}
-                                </span>
-                                <span className="border border-[var(--border)] bg-[color-mix(in_oklab,var(--surface)_60%,transparent)] rounded-lg px-3 py-1.5 inline-flex items-center gap-1.5 shadow-sm">
-                                    <span className="icon-[tabler--git-branch] size-4" aria-hidden /> {repo.defaultBranch}
+                                    <span className="icon-[tabler--git-branch] size-4" aria-hidden /> Branch: {repo.defaultBranch}
                                 </span>
                             </div>
 
@@ -94,10 +111,13 @@ export function RepositoryArchiveDetail({ archive }: { archive: RepositoryArchiv
                         </div>
 
                         <div className="md:w-[360px] lg:w-[480px] md:shrink-0">
-                            <div className="relative aspect-[16/10] rounded-[14px] overflow-hidden border border-[var(--border)] bg-[color-mix(in_oklab,var(--bg)_70%,var(--surface))] shadow-lg group">
-                                <div className="absolute inset-0 bg-gradient-to-br from-[var(--accent)]/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity z-10 pointer-events-none" />
-                                <Image src={archive.cover} alt={`${title} cover`} fill className="object-cover transition-transform duration-700 group-hover:scale-105" sizes="(min-width: 1024px) 480px, (min-width: 768px) 360px, 100vw" priority />
-                            </div>
+                            <ProjectCover
+                                src={archive.cover}
+                                title={title}
+                                alt={`Preview image for ${title}, a public repository on GitHub`}
+                                sizes="(min-width: 1024px) 480px, (min-width: 768px) 360px, 100vw"
+                                priority
+                            />
                         </div>
                     </div>
                 </header>
@@ -136,9 +156,9 @@ export function RepositoryArchiveDetail({ archive }: { archive: RepositoryArchiv
                 <div className="card p-6 border border-[var(--border)] bg-[var(--surface)] flex flex-col"><h2 className="text-lg font-bold text-[var(--fg)] mb-5">Languages</h2>{archive.languages.length > 0 ? <div className="mt-auto"><div className="h-2.5 rounded-full overflow-hidden border border-[var(--border)] bg-[var(--bg)] flex" role="img" aria-label="Language distribution">{archive.languages.slice(0, 6).map((language, index) => <span key={language.name} style={{ width: `${Math.max(2, Math.round(language.pct))}%`, background: PALETTE[index % PALETTE.length] }} aria-hidden />)}</div><div className="mt-6 grid grid-cols-2 sm:grid-cols-3 gap-y-4 gap-x-2 text-sm text-[var(--fg)] font-medium">{archive.languages.slice(0, 6).map((language, index) => <span key={language.name} className="flex items-center gap-2"><span className="size-3 rounded-[4px] shrink-0" style={{ background: PALETTE[index % PALETTE.length] }} aria-hidden /><span className="truncate">{language.name}</span><span className="text-[var(--muted)] ml-auto font-mono text-xs">{Math.round(language.pct)}%</span></span>)}</div>{archive.totalLanguagePct !== 100 ? <p className="mt-5 text-[var(--muted)] text-xs border-t border-[var(--border)] pt-4">Percentages are approximate.</p> : null}</div> : <p className="text-[var(--muted)] text-sm">No languages detected via GitHub API.</p>}</div>
             </section></Reveal>}
 
-            <Reveal delay={0.4}><section className="grid sm:grid-cols-2 gap-6">
-                <div className="card p-6 border border-[var(--border)] bg-[var(--surface)]"><h2 className="text-lg font-bold text-[var(--fg)] mb-4 flex items-center gap-2"><span className="icon-[tabler--database] text-[var(--accent)] size-5" aria-hidden /> Repository Info</h2><dl className="grid grid-cols-[130px_1fr] gap-y-3 text-sm"><dt className="text-[var(--muted)]">Created</dt><dd className="font-medium text-[var(--fg)]">{formatDate(repo.createdAt)}</dd><dt className="text-[var(--muted)]">Default branch</dt><dd className="font-medium text-[var(--fg)] font-mono text-xs">{repo.defaultBranch}</dd><dt className="text-[var(--muted)]">Stars</dt><dd className="font-medium text-[var(--fg)]">★ {numberFormatter.format(repo.stars)}</dd><dt className="text-[var(--muted)]">Forks</dt><dd className="font-medium text-[var(--fg)]">{numberFormatter.format(repo.forks)}</dd><dt className="text-[var(--muted)]">License</dt><dd className="font-medium text-[var(--fg)]">{safeLicense}</dd></dl></div>
-                <div className="card p-6 border border-[var(--border)] bg-[var(--surface)] flex flex-col"><h2 className="text-lg font-bold text-[var(--fg)] mb-4 flex items-center gap-2"><span className="icon-[tabler--file-text] text-[var(--accent)] size-5" aria-hidden /> GitHub Description</h2><p className="text-sm text-[var(--muted)] leading-relaxed my-auto">{repo.description || "No GitHub description provided for this repository."}</p></div>
+            <Reveal delay={0.4}><section className={`grid gap-6 ${repoDescription ? "sm:grid-cols-2" : ""}`}>
+                <div className="card p-6 border border-[var(--border)] bg-[var(--surface)]"><h2 className="text-lg font-bold text-[var(--fg)] mb-4 flex items-center gap-2"><span className="icon-[tabler--database] text-[var(--accent)] size-5" aria-hidden /> Repository Info</h2><dl className="grid grid-cols-[130px_1fr] gap-y-3 text-sm"><dt className="text-[var(--muted)]">Created</dt><dd className="font-medium text-[var(--fg)]">{formatDate(repo.createdAt)}</dd><dt className="text-[var(--muted)]">Default branch</dt><dd className="font-medium text-[var(--fg)] font-mono text-xs">{repo.defaultBranch}</dd>{repo.stars > 0 && <><dt className="text-[var(--muted)]">Stars</dt><dd className="font-medium text-[var(--fg)]">{numberFormatter.format(repo.stars)}</dd></>}{repo.forks > 0 && <><dt className="text-[var(--muted)]">Forks</dt><dd className="font-medium text-[var(--fg)]">{numberFormatter.format(repo.forks)}</dd></>}<dt className="text-[var(--muted)]">License</dt><dd className="font-medium text-[var(--fg)]">{safeLicense}</dd></dl></div>
+                {repoDescription && <div className="card p-6 border border-[var(--border)] bg-[var(--surface)] flex flex-col"><h2 className="text-lg font-bold text-[var(--fg)] mb-4 flex items-center gap-2"><span className="icon-[tabler--file-text] text-[var(--accent)] size-5" aria-hidden /> GitHub Description</h2><p className="text-sm text-[var(--muted)] leading-relaxed my-auto">{repoDescription}</p></div>}
             </section></Reveal>
 
             <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
