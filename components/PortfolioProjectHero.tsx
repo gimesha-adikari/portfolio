@@ -102,6 +102,9 @@ export function PortfolioProjectHero({ project }: { project: PortfolioProject })
                         </a>
                     ))}
                 </div>
+                {project.namingNote && (
+                    <p className="mt-4 text-xs leading-relaxed text-[var(--muted)]">{project.namingNote}</p>
+                )}
             </header>
         </>
     );

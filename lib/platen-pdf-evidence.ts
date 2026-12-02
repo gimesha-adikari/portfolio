@@ -46,7 +46,7 @@ export const platenPdfTechnicalEvidence: ProjectTechnicalEvidence = validateProj
     ipc: [
         {
             boundary: "Browser to Go API",
-            behavior: "The web application posts FormData or JSON to the configured API origin. Immediate operations return a binary response; job-oriented operations return a submission/task reference rather than exposing the worker to the browser.",
+            behavior: "When a tool runs on the server (Cloud mode, or tools that are server-only), the web application posts FormData or JSON to the configured API origin. Immediate operations return a binary response; job-oriented operations return a submission/task reference rather than exposing the worker to the browser.",
             classification: "IMPLEMENTED",
             sources: ["frontend-api", "frontend-jobs"],
         },
@@ -300,7 +300,7 @@ export const platenPdfTechnicalEvidence: ProjectTechnicalEvidence = validateProj
         {
             boundary: "Worker unavailable or dispatch failure",
             trigger: "The backend cannot reach the worker or the worker rejects a submitted actor",
-            behavior: "The request receives a deliberate gateway/error response; async setup marks the task failed and releases the reservation rather than leaving an apparently successful job without a processor.",
+            behavior: "Async setup that fails before the worker has accepted anything (storing the source, creating the task, encoding the payload, building the request) releases the reservation and idempotency state, and marks the task failed where one exists. When submission is ambiguous after the worker may have admitted the job, the current PDF-to-Markdown route keeps the reservation and source pinned and returns an accepted task for reconciliation instead of reporting a failure.",
             classification: "IMPLEMENTED",
             sources: ["backend-markdown", "backend-worker", "frontend-api"],
         },
@@ -329,7 +329,7 @@ export const platenPdfTechnicalEvidence: ProjectTechnicalEvidence = validateProj
     decisions: [
         {
             title: "Keep the browser at the Go API boundary",
-            choice: "The web application talks to the configured backend origin and never treats the worker as a public browser dependency.",
+            choice: "The web application talks to the configured backend origin for any server-side processing and never treats the worker as a public browser dependency.",
             rationale: "Identity, validation, storage, quotas, and worker credentials remain server-owned while the browser keeps a simple tool/workspace contract.",
             alternative: "Direct browser-to-worker calls were not chosen because they would expose a processing boundary and bypass the application-owned file/task controls.",
             classification: "ACCEPTED",
@@ -371,11 +371,11 @@ export const platenPdfTechnicalEvidence: ProjectTechnicalEvidence = validateProj
     measurements: [
         {
             claim: "Request and document guardrails",
-            result: "The reviewed defaults include a 100 MB Go API body limit; OCR/convert routes commonly default to 150 pages; worker OCR V2 defaults to 100 MB and 150 pages.",
+            result: "The Go API has a 100 MB request body limit and rejects non-PDF input by its %PDF- signature. OCR and PDF-to-Markdown routes default to 150 pages; other routes set their own page limits (for example 300 for rasterizing, 200 for Office conversion, 1000 for most structure operations). Worker OCR V2 defaults to 100 MB and 150 pages.",
             context: "These are implemented admission boundaries, not throughput or maximum-capacity measurements.",
             classification: "IMPLEMENTED",
             method: "Default-branch source and configuration inspection.",
-            environment: "Verified remote default-branch source for the web/API/worker repositories.",
+            environment: "Local default-branch source of the web, API and worker repositories, re-read on 2026-12-02.",
             sample: "Deterministic configured defaults at the audited commits; no workload sample.",
             limitations: ["Environment variables can change the limits.", "A limit does not establish processing speed or a safe universal document size."],
             sources: ["backend-main", "backend-validation", "worker-ocr-v2"],
@@ -386,7 +386,7 @@ export const platenPdfTechnicalEvidence: ProjectTechnicalEvidence = validateProj
             context: "Retention and stale-state behavior are part of the job contract and may be overridden by environment configuration.",
             classification: "IMPLEMENTED",
             method: "Source/config inspection of worker job storage and Go task registry.",
-            environment: "Verified remote default-branch source; configured defaults rather than deployed environment values.",
+            environment: "Local default-branch source, re-read on 2026-12-02; configured defaults rather than deployed environment values.",
             sample: "Static configuration values; no production expiration experiment.",
             limitations: ["This does not prove object-storage retention or user-visible availability for every deployment.", "The legacy mirror and worker job record have different default windows."],
             sources: ["worker-config", "worker-store", "backend-task"],
@@ -397,14 +397,14 @@ export const platenPdfTechnicalEvidence: ProjectTechnicalEvidence = validateProj
             context: "These settings make resource admission explicit but are not a tested concurrency capacity guarantee.",
             classification: "IMPLEMENTED",
             method: "Source/config inspection.",
-            environment: "Verified remote default-branch defaults; no production load environment.",
+            environment: "Local default-branch defaults, re-read on 2026-12-02; no production load environment.",
             sample: "Static configuration values; no load-test run used for this portfolio record.",
             limitations: ["Deployment configuration and document shape affect actual capacity.", "No claim is made about sustained throughput, latency, or horizontal scaling."],
             sources: ["worker-config", "worker-ocr", "worker-store"],
         },
         {
             claim: "Quantitative capacity and throughput",
-            result: "No portable benchmark output, production throughput number, or repeatable end-to-end latency figure was found in the reviewed default-branch material, so no numeric performance claim is published.",
+            result: "This page publishes no throughput, latency, or capacity figure. Benchmark scripts and fixtures exist in the workspace, but their output has not been reviewed for publication, so nothing numeric is claimed.",
             context: "The evidence boundary is deliberate: configuration guardrails are shown separately from measured workload results.",
             classification: "NOT TESTED",
             method: "Bounded search of the four default-branch repositories for benchmark output, profiling captures, timing logs, and load-test results suitable for portfolio publication.",
@@ -426,11 +426,11 @@ export const platenPdfTechnicalEvidence: ProjectTechnicalEvidence = validateProj
             sources: ["backend-preview"],
         },
         {
-            title: "Failing an async dispatch without orphaning the task",
-            symptom: "A document has been staged and a task/reservation has been prepared, but worker submission or storage setup can fail before processing starts.",
-            rootCause: "The application crosses storage, task, billing, and worker boundaries before the actor can claim work.",
-            correction: "Release the reservation, mark the task failed where it exists, release idempotency state, and return an explicit storage/worker dispatch error.",
-            verification: "The audited PDF-to-Markdown async path contains explicit failure branches; a live fault-injection run was not performed.",
+            title: "Handling an ambiguous async dispatch without orphaning the task",
+            symptom: "A document has been staged and a task/reservation has been prepared, but the worker submission can fail or time out after the worker may already have admitted the job.",
+            rootCause: "The application crosses storage, task, billing, and worker boundaries before the actor can claim work, so a network error does not prove that the worker did not receive the job.",
+            correction: "Failures that happen before submission release the reservation and mark the task failed where one exists. An ambiguous submission result keeps the reservation and source pinned and returns an accepted task, so a known task id can be reconciled instead of billing or orphaning a job twice. The earlier audited commit failed the task immediately; the current default branch changed this.",
+            verification: "Read in the PDF-to-Markdown async route at the current default branch and at the audited commit; a live fault-injection run was not performed.",
             classification: "IMPLEMENTED",
             limitations: ["This is an implementation boundary, not proof that every failure combination has been exercised.", "No production retry-rate or recovery-time claim is made."],
             sources: ["backend-markdown", "backend-task"],
@@ -457,10 +457,10 @@ if err != nil || resp.StatusCode >= 400 {
         "message": errMsg,
     })
 }`,
-            explanation: "This async conversion boundary delegates to the worker and releases reservation, task, and idempotency state when submission fails.",
+            explanation: "At the audited commit, this async conversion route releases the reservation, marks the task failed, and releases idempotency state when worker submission fails.",
             source: sourceUrl("pdfnest-backend", PLATEN_PDF_BACKEND_COMMIT, "internal/conversion/pdfToMarkdown.go#L196-L212"),
             sourceCommit: PLATEN_PDF_BACKEND_COMMIT,
-            limitation: "This is one representative asynchronous route; it is not a throughput, retry-rate, or universal PDF-processing claim.",
+            limitation: "Pinned to the audited commit. The current default branch changed this branch: after an ambiguous submission it keeps the reservation and returns an accepted task for reconciliation (see the failure and recovery story). Not a throughput, retry-rate, or universal PDF-processing claim.",
         },
     ],
     limitations: [
@@ -469,7 +469,7 @@ if err != nil || resp.StatusCode >= 400 {
         "No numeric throughput, latency, memory, or horizontal-scaling claim is promoted because no controlled, portable measurement was found in the audited material.",
         "Some route families process locally in Go while others delegate to the worker; the evidence intentionally describes representative boundaries rather than claiming every PDF operation follows one path.",
         "The worker and Go task layers retain compatibility state shapes with different default retention windows; this is documented rather than collapsed into one invented lifecycle number.",
-        "Focused code excerpts and technical screenshots remain deferred; the source links identify the exact evidence commits for later review.",
+        "Source links and the code excerpt pin the commits first audited. Defaults and routes quoted on this page were re-read against the current local default branches on 2026-12-02; where behavior changed (async dispatch failure handling), the page describes the current behavior and says so.",
     ],
     sources: [
         {

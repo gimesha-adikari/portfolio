@@ -1,4 +1,5 @@
 import type { PortfolioProject } from "@/lib/portfolio-projects";
+import { EVIDENCE_CLASSIFICATIONS, EVIDENCE_CLASSIFICATION_MEANINGS } from "@/lib/project-evidence";
 import { ProjectArchitectureDiagram } from "./ProjectArchitectureDiagram";
 import { ProjectCodeExcerpts } from "./ProjectCodeExcerpts";
 import { ProjectDecisionCards } from "./ProjectDecisionCards";
@@ -16,15 +17,24 @@ export function PortfolioProjectTechnicalEvidence({ project }: { project: Portfo
     const evidence = project.technicalEvidence;
     if (!evidence) return null;
 
+    const used = new Set(JSON.stringify(evidence).match(/"classification":"[^"]+"/g)?.map((item) => item.slice(18, -1)));
+    const legend = EVIDENCE_CLASSIFICATIONS.filter((label) => used.has(label)).map((label) => [label, EVIDENCE_CLASSIFICATION_MEANINGS[label]] as const);
+
     return (
         <section aria-labelledby="technical-evidence-title" className="space-y-10">
             <header className="space-y-3 border-b border-[var(--border)] pb-6">
-                <div className="flex flex-wrap items-center gap-3 text-xs font-semibold uppercase tracking-[0.2em] text-[var(--accent)]">
-                    <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--accent)]">Evidence record</p>
-                    <span className="text-[var(--muted)]">Mixed classifications</span>
-                </div>
                 <h2 id="technical-evidence-title" className="text-2xl font-bold text-[var(--fg)] md:text-3xl">How the system is split, synchronized, and tested</h2>
                 <p className="max-w-3xl text-base leading-relaxed text-[var(--muted)]">{evidence.introduction}</p>
+                <p className="max-w-3xl text-xs leading-relaxed text-[var(--muted)]">
+                    <span className="font-semibold text-[var(--fg)]">Labels: </span>
+                    {legend.map(([label, meaning], index) => (
+                        <span key={label}>
+                            {index > 0 ? "; " : ""}
+                            <span className="font-semibold uppercase tracking-wide">{label}</span> = {meaning}
+                        </span>
+                    ))}
+                    .
+                </p>
             </header>
 
             <ProjectArchitectureDiagram ownership={evidence.ownership} />

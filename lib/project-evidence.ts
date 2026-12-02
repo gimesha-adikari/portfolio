@@ -10,6 +10,23 @@ export const EVIDENCE_CLASSIFICATIONS = [
 
 export type EvidenceClassification = (typeof EVIDENCE_CLASSIFICATIONS)[number];
 
+/** One-line meaning of each classification label, shown as a legend to readers. */
+export const EVIDENCE_CLASSIFICATION_MEANINGS: Record<EvidenceClassification, string> = {
+    "IMPLEMENTED": "present in the inspected source",
+    "MEASURED": "backed by a recorded measurement",
+    "ACCEPTED": "a deliberate design decision, not a measured outcome",
+    "DESIGNED / PLANNED": "described in the design but not built",
+    "DEFERRED": "intentionally postponed",
+    "NOT TESTED": "no test or measurement was run",
+    "ENVIRONMENT-LIMITED": "could not be verified in the available environment",
+};
+
+/** Short link label for an evidence source: the file name from its URL (for example `main.go`). */
+export function shortSourceLabel(url: string): string {
+    const path = url.split("#")[0].split("?")[0];
+    return path.slice(path.lastIndexOf("/") + 1) || url;
+}
+
 export type EvidenceSource = {
     id: string;
     label: string;

@@ -10,15 +10,26 @@ export function PortfolioProjectGallery({ project }: { project: PortfolioProject
             <div className="grid gap-6 md:grid-cols-2">
                 {project.screenshots.map((screenshot) => (
                     <figure key={screenshot.src} className="group flex flex-col gap-3">
-                        <div className="relative aspect-[16/10] rounded-[14px] overflow-hidden border border-[var(--border)] bg-[color-mix(in_oklab,var(--bg)_70%,var(--surface))] shadow-sm">
+                        {screenshot.width && screenshot.height ? (
                             <Image
                                 src={screenshot.src}
                                 alt={screenshot.alt}
-                                fill
-                                className="object-cover transition-transform duration-700 group-hover:scale-[1.03]"
-                                sizes="(min-width: 768px) 50vw, 100vw"
+                                width={screenshot.width}
+                                height={screenshot.height}
+                                className="h-auto w-full rounded-[14px] border border-[var(--border)] bg-[var(--surface)] shadow-sm"
+                                sizes="(min-width: 1024px) 480px, (min-width: 768px) 50vw, 100vw"
                             />
-                        </div>
+                        ) : (
+                            <div className="relative aspect-[16/10] rounded-[14px] overflow-hidden border border-[var(--border)] bg-[color-mix(in_oklab,var(--bg)_70%,var(--surface))] shadow-sm">
+                                <Image
+                                    src={screenshot.src}
+                                    alt={screenshot.alt}
+                                    fill
+                                    className="object-cover transition-transform duration-700 group-hover:scale-[1.03]"
+                                    sizes="(min-width: 768px) 50vw, 100vw"
+                                />
+                            </div>
+                        )}
                         {screenshot.caption && (
                             <figcaption className="text-sm text-[var(--muted)] text-center px-4">{screenshot.caption}</figcaption>
                         )}

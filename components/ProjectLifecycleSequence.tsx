@@ -26,18 +26,15 @@ export function ProjectLifecycleSequence({
                 <figcaption className="sr-only">{caption}</figcaption>
                 <ol className="space-y-3">
                     {lifecycle.map((step, index) => (
-                        <li key={step.phase} className="grid gap-3 rounded-xl border border-[var(--border)] bg-[var(--bg)] p-4 md:grid-cols-[auto_1fr_auto] md:items-start">
-                            <div className="flex items-center gap-3">
-                                <span className="grid size-8 shrink-0 place-items-center rounded-full bg-[var(--accent)] text-sm font-bold text-[var(--bg)]" aria-hidden>{index + 1}</span>
-                                <h4 className="font-semibold text-[var(--fg)] md:hidden">{step.phase}</h4>
-                            </div>
-                            <div>
-                                <h4 className="hidden font-semibold text-[var(--fg)] md:block">{step.phase}</h4>
+                        <li key={step.phase} className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-3 rounded-xl border border-[var(--border)] bg-[var(--bg)] p-4 md:grid-cols-[auto_1fr_auto] md:items-start">
+                            <span className="grid size-8 shrink-0 place-items-center rounded-full bg-[var(--accent)] text-sm font-bold text-[var(--bg)]" aria-hidden>{index + 1}</span>
+                            <div className="min-w-0">
+                                <h4 className="font-semibold text-[var(--fg)]">{step.phase}</h4>
                                 <p className="mt-1 text-xs font-semibold uppercase tracking-[0.12em] text-[var(--accent)]">{step.actor}</p>
                                 <p className="mt-3 text-sm leading-relaxed text-[var(--fg)]">{step.action}</p>
                                 <p className="mt-2 text-sm leading-relaxed text-[var(--muted)]"><span className="font-semibold text-[var(--fg)]">Result: </span>{step.result}</p>
                             </div>
-                            <ProjectEvidenceBadge classification={step.classification} />
+                            <div className="col-start-2 md:col-start-auto"><ProjectEvidenceBadge classification={step.classification} /></div>
                         </li>
                     ))}
                 </ol>

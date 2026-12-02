@@ -32,7 +32,10 @@ export function PortfolioProjectContext({ project }: { project: PortfolioProject
                             <ProjectArchitectureMap diagram={project.diagram} projectTitle={project.title} idPrefix={project.slug} />
                         </div>
                     )}
-                    <ArchitectureBlocks blocks={project.architecture} wide={Boolean(project.diagram)} />
+                    {/* With a diagram and an evidence record, both already list each boundary, owner, and responsibility. */}
+                    {!(project.diagram && project.technicalEvidence) && (
+                        <ArchitectureBlocks blocks={project.architecture} wide={Boolean(project.diagram)} />
+                    )}
                 </div>
             </section>
         </>

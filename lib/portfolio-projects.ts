@@ -40,6 +40,8 @@ export type ProjectImage = {
     src: string;
     alt: string;
     caption?: string;
+    width?: number;
+    height?: number;
 };
 
 export type ProjectRepository = {
@@ -88,6 +90,10 @@ export type PortfolioProject = {
     caseStudies?: readonly string[];
     liveUrl?: string;
     contentNotes?: readonly string[];
+    /** One-line note shown with the repository list, e.g. when repository names differ from the public product name. */
+    namingNote?: string;
+    /** Image used on featured cards; must be one of the project's screenshots. */
+    cover?: ProjectImage;
     technicalEvidence?: ProjectTechnicalEvidence;
     diagram?: ProjectDiagram;
     nextStep?: ProjectNextStep;
@@ -117,6 +123,12 @@ function stringArray(value: unknown, path: string, required = true): string[] {
     if (value === undefined && !required) return [];
     if (!Array.isArray(value)) throw new Error(`${path} must be an array`);
     return value.map((item, index) => requiredString(item, `${path}[${index}]`));
+}
+
+function optionalPositiveInteger(value: unknown, path: string): number | undefined {
+    if (value === undefined) return undefined;
+    if (typeof value !== "number" || !Number.isInteger(value) || value <= 0) throw new Error(`${path} must be a positive integer`);
+    return value;
 }
 
 function parseArchitecture(value: unknown, path: string): ArchitectureBlock[] {
@@ -185,6 +197,8 @@ function parseScreenshots(value: unknown, path: string): ProjectImage[] | undefi
             src: requiredString(record.src, `${path}[${index}].src`),
             alt: requiredString(record.alt, `${path}[${index}].alt`),
             caption: optionalString(record.caption, `${path}[${index}].caption`),
+            width: optionalPositiveInteger(record.width, `${path}[${index}].width`),
+            height: optionalPositiveInteger(record.height, `${path}[${index}].height`),
         };
     });
 }
@@ -264,6 +278,8 @@ function parseProject(value: unknown, index: number): PortfolioProject {
         contentNotes: record.contentNotes === undefined
             ? undefined
             : stringArray(record.contentNotes, `${path}.contentNotes`),
+        namingNote: optionalString(record.namingNote, `${path}.namingNote`),
+        cover: parseScreenshots(record.cover === undefined ? undefined : [record.cover], `${path}.cover`)?.[0],
         technicalEvidence,
         diagram,
         nextStep: parseNextStep(record.nextStep, `${path}.nextStep`),
@@ -376,7 +392,7 @@ const curatedProjectData = [
             "The web application, API, and worker have separate responsibilities and release surfaces.",
             "Uploads, validation, processing, and downloads need reusable boundaries across document workflows.",
             "PDF edge cases, OCR, and long-running processing require explicit failure and resource-handling decisions.",
-            "The public product is Platen PDF while the web, API, and worker repositories retain their historical PDFNest-era names.",
+            "Server-side and browser-side processing coexist: many tools run in the browser by default, while others upload files for processing.",
         ],
         architecture: [
             {
@@ -446,7 +462,49 @@ const curatedProjectData = [
                 url: "https://github.com/gimesha-adikari/platen-document",
             },
         ],
-        screenshots: [],
+        screenshots: [
+            {
+                src: "/images/projects/platen-pdf/platen-pdf-homepage.webp",
+                alt: "Platen PDF homepage on a dark theme with the headline, a note that cloud processing is currently free, and Create an account and Explore all tools buttons.",
+                caption: "Platen PDF homepage.",
+                width: 1440,
+                height: 900,
+            },
+            {
+                src: "/images/projects/platen-pdf/platen-pdf-merge-workspace.webp",
+                alt: "Merge PDF workspace with two sample documents queued and the Auto, Device and Cloud execution venue selector.",
+                caption: "Merge PDF workspace. The execution venue selector chooses browser (Device), server (Cloud) or Auto.",
+                width: 1440,
+                height: 900,
+            },
+            {
+                src: "/images/projects/platen-pdf/platen-pdf-tools-directory.webp",
+                alt: "Platen PDF tools directory filtered to the Convert category, showing nine conversion tools as cards.",
+                caption: "Tools directory with the Convert category selected.",
+                width: 1440,
+                height: 900,
+            },
+            {
+                src: "/images/projects/platen-pdf/platen-pdf-studio-entry.webp",
+                alt: "Platen PDF Studio entry screen with an upload area and the File, Edit, View and Help menus.",
+                caption: "Studio entry screen (signed in with a test account, no document loaded).",
+                width: 1440,
+                height: 900,
+            },
+            {
+                src: "/images/projects/platen-pdf/platen-pdf-mobile-merge.webp",
+                alt: "Merge PDF workspace on a 375 pixel wide phone screen with the upload area and the execution venue selector.",
+                caption: "The same workspace at 375px wide.",
+                width: 750,
+                height: 1624,
+            },
+        ],
+        cover: {
+            src: "/images/projects/platen-pdf/platen-pdf-merge-workspace.webp",
+            alt: "Platen PDF merge workspace with two sample documents queued and the Auto, Device and Cloud execution venue selector.",
+            width: 1440,
+            height: 900,
+        },
         caseStudies: [
             "modular-document-platform",
             "pdf-edge-case-handling",
@@ -455,11 +513,7 @@ const curatedProjectData = [
             "ocr-document-extraction",
         ],
         liveUrl: "https://platenpdf.com",
-        contentNotes: [
-            "The existing static screenshot paths are not tracked in this repository, so they are not promoted into the canonical model.",
-            "Platen PDF is the public product/display name; the stable portfolio route remains /projects/platen-pdf.",
-            "The web, API, and worker repositories retain their historical PDFNest-era names, while platen-document remains an independent local-first SDK.",
-        ],
+        namingNote: "Platen PDF is the product; the repositories are named pdfnest.",
     },
     {
         slug: "banking-platform",

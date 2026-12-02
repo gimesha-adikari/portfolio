@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import type { PortfolioProject, RepositoryFacts } from "@/lib/portfolio-projects";
 import { ProjectFingerprint } from "@/components/ProjectFingerprint";
@@ -35,6 +36,17 @@ export function PortfolioProjectCard({
                 className={`relative h-full rounded-[14px] border border-[var(--border)] bg-[var(--surface)] ${isSecondary ? "projects-secondary-card__surface p-4 sm:p-5" : "p-5 md:p-6 transition-transform duration-300 group-hover:-translate-y-1"} ${isLead ? "portfolio-project-card--lead lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-x-12 lg:p-8" : ""}`}
                 aria-labelledby={titleId}
             >
+                {variant === "homepage" && project.cover && (
+                    <div className={`relative mb-5 aspect-[16/8] overflow-hidden rounded-lg border border-[var(--border)] bg-[var(--bg)] ${isLead ? "lg:col-span-full lg:mb-6 lg:aspect-[16/6]" : ""}`}>
+                        <Image
+                            src={project.cover.src}
+                            alt={project.cover.alt}
+                            fill
+                            className="object-cover object-top"
+                            sizes={isLead ? "(min-width: 1024px) 960px, 100vw" : "(min-width: 768px) 50vw, 100vw"}
+                        />
+                    </div>
+                )}
                 <div className={`flex flex-wrap items-center gap-2 text-xs text-[var(--muted)] ${isLead ? "lg:col-start-1" : ""}`}>
                     {project.featured && (
                         <span className="inline-flex items-center gap-1 rounded-full border border-[var(--border)] bg-[var(--bg)] px-2.5 py-1 text-[var(--fg)]">

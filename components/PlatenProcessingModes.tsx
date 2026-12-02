@@ -55,6 +55,17 @@ export function PlatenProcessingModes({ project }: { project: PortfolioProject }
                 </div>
             </div>
 
+            <div className="space-y-2 border-t border-[var(--border)] pt-4 text-sm leading-relaxed text-[var(--muted)]">
+                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--accent)]">Where files are processed</p>
+                <p>
+                    Each tool states where it runs. Many tools (merge, split, rotate, watermark, sign and others) run in the browser by default
+                    with Auto, Device and Cloud modes; if the browser cannot process a file, or Cloud mode is chosen, the file may be sent to the
+                    server. Other tools always run on the server and upload the file, for example OCR, Office conversions, and the V2 markup tools.
+                    Some run partly on the server. Studio sessions upload the PDF and store session files on the server. Everything on this page about
+                    the Go API and worker describes this server-side path; the browser never calls the worker directly.
+                </p>
+            </div>
+
             <div className="space-y-2 border-t border-dashed border-[var(--border)] pt-4 text-sm text-[var(--muted)]">
                 <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--muted)]">Optional local engine</p>
                 <p><strong className="font-semibold text-[var(--fg)]">{optionalEngine.title}.</strong> Explicit adapter; not a required service.</p>
