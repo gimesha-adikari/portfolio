@@ -1,4 +1,3 @@
-import Link from "next/link";
 import type { HomepageEngineeringEvidence as EngineeringEvidence } from "@/lib/homepage-content";
 import Reveal from "@/components/Reveal";
 import { EngineeringEvidenceMotion } from "@/components/EngineeringEvidenceMotion";
@@ -59,14 +58,6 @@ export function HomepageEngineeringEvidence({
                                         <p className="homepage-engineering-evidence__label homepage-engineering-evidence__label--decision">Decision</p>
                                         <p className="homepage-engineering-evidence__decision-text">{item.decision}</p>
                                     </div>
-
-                                    <Link
-                                        href={item.href}
-                                        className="homepage-engineering-evidence__link inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-[var(--muted)] transition-colors hover:text-[var(--accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
-                                    >
-                                        Explore {item.projectTitle}
-                                        <span className="icon-[tabler--arrow-up-right] size-4" aria-hidden />
-                                    </Link>
                                 </article>
                             </Reveal>
                         ))}
