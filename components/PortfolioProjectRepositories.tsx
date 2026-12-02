@@ -27,10 +27,10 @@ export function PortfolioProjectRepositories({
         <section className="card p-6 md:p-8 border border-[var(--border)] bg-[var(--surface)]">
             <div className="flex flex-wrap items-end justify-between gap-3">
                 <div>
-                    <h2 className="text-xl font-bold text-[var(--fg)]">Repositories</h2>
-                    <p className="mt-1 text-sm text-[var(--muted)]">Public repository facts, fetched from GitHub when available.</p>
+                    <h2 className="text-xl font-bold text-[var(--fg)]">{project.refinedEvidence ? "Repositories" : "Repository enrichment"}</h2>
+                    <p className="mt-1 text-sm text-[var(--muted)]">{project.refinedEvidence ? "Public repository facts, fetched from GitHub when available." : "Mutable public facts are optional; the project identity above is portfolio-owned."}</p>
                 </div>
-                
+                {!project.refinedEvidence && <span className="text-xs text-[var(--muted)]">{facts.length} of {project.repositories.length} enriched</span>}
             </div>
             <div className="mt-6 grid gap-4 sm:grid-cols-2">
                 {project.repositories.map((repository) => {
@@ -48,8 +48,8 @@ export function PortfolioProjectRepositories({
                                 <dl className="mt-4 grid grid-cols-2 gap-3 text-xs">
                                     <div><dt className="text-[var(--muted)]">Updated</dt><dd className="mt-1 text-[var(--fg)]">{formatDate(fact.updatedAt)}</dd></div>
                                     <div><dt className="text-[var(--muted)]">Language</dt><dd className="mt-1 text-[var(--fg)]">{fact.language ?? "Not available"}</dd></div>
-                                    {fact.stars ? <div><dt className="text-[var(--muted)]">Stars</dt><dd className="mt-1 text-[var(--fg)]">{formatNumber(fact.stars)}</dd></div> : null}
-                                    {fact.forks ? <div><dt className="text-[var(--muted)]">Forks</dt><dd className="mt-1 text-[var(--fg)]">{formatNumber(fact.forks)}</dd></div> : null}
+                                    {fact.stars || !project.refinedEvidence ? <div><dt className="text-[var(--muted)]">Stars</dt><dd className="mt-1 text-[var(--fg)]">{formatNumber(fact.stars)}</dd></div> : null}
+                                    {fact.forks || !project.refinedEvidence ? <div><dt className="text-[var(--muted)]">Forks</dt><dd className="mt-1 text-[var(--fg)]">{formatNumber(fact.forks)}</dd></div> : null}
                                 </dl>
                             ) : (
                                 <p className="mt-4 text-xs leading-relaxed text-[var(--muted)]">GitHub enrichment is unavailable; curated content remains available.</p>

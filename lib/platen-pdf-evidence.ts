@@ -4,6 +4,7 @@ import {
 } from "./project-evidence.ts";
 
 const PLATEN_PDF_FRONTEND_COMMIT = "70db8e8a5a1466ddb154112ed1ddecee6e6cb57e";
+const PLATEN_PDF_BACKEND_REPIN_COMMIT = "f16939f110849ff6d5acb955f3f54c63180c43eb";
 const PLATEN_PDF_BACKEND_COMMIT = "9faae1a42155843e0e5a6e472d6a4109ccaa25a8";
 const PLATEN_PDF_WORKER_COMMIT = "9d38852e7ca1e7b657f7f644823d400553886ff0";
 const PLATEN_DOCUMENT_COMMIT = "a5a14413ded0daa93a5839b86554f1fe67d92a93";
@@ -438,29 +439,23 @@ export const platenPdfTechnicalEvidence: ProjectTechnicalEvidence = validateProj
     ],
     codeExcerpts: [
         {
-            title: "Release state when worker dispatch fails",
+            title: "Keep state when an async worker dispatch is ambiguous",
             language: "go",
             code: `req.Header.Set("Content-Type", "application/json")
 resp, err := worker.Do(req)
+if resp != nil {
+    defer resp.Body.Close()
+}
 if err != nil || resp.StatusCode >= 400 {
-    releaseReservation()
-    tasks.Registry.Set(taskId, "FAILED", 0, "", "Failed to submit job to worker")
-    idempotency.Release(c, nil)
-    errMsg := "Failed to submit job to worker"
-    if err != nil {
-        errMsg += ": " + err.Error()
-    } else if resp != nil {
-        errMsg += fmt.Sprintf(" (HTTP %d)", resp.StatusCode)
-    }
-    return c.Status(fiber.StatusBadGateway).JSON(fiber.Map{
-        "code":    "WORKER_DISPATCH_ERR",
-        "message": errMsg,
-    })
+    // Admission may have happened before an HTTP/network failure. Keep both
+    // reservation and source pinned; the known Worker ID can be reconciled.
+    log.Printf("[PDF TO MARKDOWN] submission acknowledgement requires reconciliation: %s", taskId)
+    return c.Status(fiber.StatusAccepted).JSON(fiber.Map{ /* response fields elided */ })
 }`,
-            explanation: "At the audited commit, this async conversion route releases the reservation, marks the task failed, and releases idempotency state when worker submission fails.",
-            source: sourceUrl("pdfnest-backend", PLATEN_PDF_BACKEND_COMMIT, "internal/conversion/pdfToMarkdown.go#L196-L212"),
-            sourceCommit: PLATEN_PDF_BACKEND_COMMIT,
-            limitation: "Pinned to the audited commit. The current default branch changed this branch: after an ambiguous submission it keeps the reservation and returns an accepted task for reconciliation (see the failure and recovery story). Not a throughput, retry-rate, or universal PDF-processing claim.",
+            explanation: "When the worker submission fails or is not acknowledged, this async conversion route does not report a failure: it keeps the reservation and source pinned and returns an accepted task, because the worker may already have admitted the job. Failures before submission (storing the source, creating the task, encoding the payload) still release state and fail the task.",
+            source: sourceUrl("pdfnest-backend", PLATEN_PDF_BACKEND_REPIN_COMMIT, "internal/conversion/pdfToMarkdown.go#L228-L238"),
+            sourceCommit: PLATEN_PDF_BACKEND_REPIN_COMMIT,
+            limitation: "One representative asynchronous route at the current pushed default-branch tip, with the response fields elided. Earlier commits (such as the first audited one, 9faae1a) failed the task immediately at this point. Not a throughput, retry-rate, or universal PDF-processing claim.",
         },
     ],
     limitations: [
@@ -469,7 +464,7 @@ if err != nil || resp.StatusCode >= 400 {
         "No numeric throughput, latency, memory, or horizontal-scaling claim is promoted because no controlled, portable measurement was found in the audited material.",
         "Some route families process locally in Go while others delegate to the worker; the evidence intentionally describes representative boundaries rather than claiming every PDF operation follows one path.",
         "The worker and Go task layers retain compatibility state shapes with different default retention windows; this is documented rather than collapsed into one invented lifecycle number.",
-        "Source links and the code excerpt pin the commits first audited. Defaults and routes quoted on this page were re-read against the current local default branches on 2026-12-02; where behavior changed (async dispatch failure handling), the page describes the current behavior and says so.",
+        "Source links pin the commits first audited; the code excerpt is pinned to the pushed default-branch tip of pdfnest-backend (f16939f). Defaults and routes quoted on this page were re-read against the current local default branches on 2026-12-02; where behavior changed (async dispatch failure handling), the page describes the current behavior and says so.",
     ],
     sources: [
         {

@@ -10,7 +10,7 @@ import {
 
 const EXPECTED_COMMITS = {
     termstead: "0776a19f39539c396df76038c55a14bb55948a53",
-    "platen-pdf": "9faae1a42155843e0e5a6e472d6a4109ccaa25a8",
+    "platen-pdf": "f16939f110849ff6d5acb955f3f54c63180c43eb",
     "banking-platform": "7e4beb846c65afc99966a6e4edc9dfd3c9311250",
     polyshop: "2e818de0c772fd186da27640933da71d1cda43e5",
 };

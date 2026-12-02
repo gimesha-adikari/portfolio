@@ -7,6 +7,9 @@ import { ProjectDebuggingStory } from "./ProjectDebuggingStory";
 import { ProjectEvidenceBadge } from "./ProjectEvidenceBadge";
 import { ProjectEvidenceTable } from "./ProjectEvidenceTable";
 import { ProjectLifecycleSequence } from "./ProjectLifecycleSequence";
+import { ProjectLifecycleSequenceClassic } from "./ProjectLifecycleSequenceClassic";
+import { ProjectEvidenceTableClassic } from "./ProjectEvidenceTableClassic";
+import { ProjectWorkflowMatrixClassic } from "./ProjectWorkflowMatrixClassic";
 import { ProjectLimitations } from "./ProjectLimitations";
 import { ProjectFailureBoundaries } from "./ProjectFailureBoundaries";
 import { ProjectProcessingPaths } from "./ProjectProcessingPaths";
@@ -16,6 +19,8 @@ import { ProjectWorkflowMatrix } from "./ProjectWorkflowMatrix";
 export function PortfolioProjectTechnicalEvidence({ project }: { project: PortfolioProject }) {
     const evidence = project.technicalEvidence;
     if (!evidence) return null;
+    const refined = project.refinedEvidence === true;
+    const Lifecycle = refined ? ProjectLifecycleSequence : ProjectLifecycleSequenceClassic;
 
     const used = new Set(JSON.stringify(evidence).match(/"classification":"[^"]+"/g)?.map((item) => item.slice(18, -1)));
     const legend = EVIDENCE_CLASSIFICATIONS.filter((label) => used.has(label)).map((label) => [label, EVIDENCE_CLASSIFICATION_MEANINGS[label]] as const);
@@ -23,9 +28,15 @@ export function PortfolioProjectTechnicalEvidence({ project }: { project: Portfo
     return (
         <section aria-labelledby="technical-evidence-title" className="space-y-10">
             <header className="space-y-3 border-b border-[var(--border)] pb-6">
+                {!refined && (
+                    <div className="flex flex-wrap items-center gap-3 text-xs font-semibold uppercase tracking-[0.2em] text-[var(--accent)]">
+                        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--accent)]">Evidence record</p>
+                        <span className="text-[var(--muted)]">Mixed classifications</span>
+                    </div>
+                )}
                 <h2 id="technical-evidence-title" className="text-2xl font-bold text-[var(--fg)] md:text-3xl">How the system is split, synchronized, and tested</h2>
                 <p className="max-w-3xl text-base leading-relaxed text-[var(--muted)]">{evidence.introduction}</p>
-                <p className="max-w-3xl text-xs leading-relaxed text-[var(--muted)]">
+                {refined && <p className="max-w-3xl text-xs leading-relaxed text-[var(--muted)]">
                     <span className="font-semibold text-[var(--fg)]">Labels: </span>
                     {legend.map(([label, meaning], index) => (
                         <span key={label}>
@@ -34,7 +45,7 @@ export function PortfolioProjectTechnicalEvidence({ project }: { project: Portfo
                         </span>
                     ))}
                     .
-                </p>
+                </p>}
             </header>
 
             <ProjectArchitectureDiagram ownership={evidence.ownership} />
@@ -57,9 +68,11 @@ export function PortfolioProjectTechnicalEvidence({ project }: { project: Portfo
                 </div>
             </section>
 
-            <ProjectWorkflowMatrix workflows={evidence.workflows ?? []} />
+            {refined
+                ? <ProjectWorkflowMatrix workflows={evidence.workflows ?? []} />
+                : <ProjectWorkflowMatrixClassic workflows={evidence.workflows ?? []} />}
             <ProjectDecisionCards decisions={evidence.decisions} />
-            <ProjectLifecycleSequence
+            <Lifecycle
                 lifecycle={evidence.lifecycle}
                 title="Primary lifecycle"
                 description="The primary sequence follows input, ownership, processing, result, and cleanup transitions without collapsing synchronous and queued work into one claim."
@@ -67,7 +80,7 @@ export function PortfolioProjectTechnicalEvidence({ project }: { project: Portfo
                 id="project-primary-lifecycle-title"
             />
             {evidence.fileLifecycles?.map((sequence, index) => (
-                <ProjectLifecycleSequence
+                <Lifecycle
                     key={sequence.title}
                     lifecycle={sequence.steps}
                     title={sequence.title}
@@ -79,7 +92,9 @@ export function PortfolioProjectTechnicalEvidence({ project }: { project: Portfo
             <ProjectProcessingPaths paths={evidence.processingPaths ?? []} />
             <ProjectCodeExcerpts excerpts={evidence.codeExcerpts ?? []} />
             <ProjectFailureBoundaries boundaries={evidence.failureBoundaries ?? []} />
-            <ProjectEvidenceTable measurements={evidence.measurements} sources={evidence.sources} />
+            {refined
+                ? <ProjectEvidenceTable measurements={evidence.measurements} sources={evidence.sources} />
+                : <ProjectEvidenceTableClassic measurements={evidence.measurements} sources={evidence.sources} />}
             <ProjectDebuggingStory stories={evidence.debuggingStories} />
             <ProjectLimitations limitations={evidence.limitations} />
             <ProjectSourceLinks sources={evidence.sources} />

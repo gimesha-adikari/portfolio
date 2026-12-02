@@ -92,6 +92,8 @@ export type PortfolioProject = {
     contentNotes?: readonly string[];
     /** One-line note shown with the repository list, e.g. when repository names differ from the public product name. */
     namingNote?: string;
+    /** Opt in to the cleaned-up evidence presentation (legend, stacked tables, no duplicated architecture). */
+    refinedEvidence?: boolean;
     /** Image used on featured cards; must be one of the project's screenshots. */
     cover?: ProjectImage;
     technicalEvidence?: ProjectTechnicalEvidence;
@@ -279,6 +281,7 @@ function parseProject(value: unknown, index: number): PortfolioProject {
             ? undefined
             : stringArray(record.contentNotes, `${path}.contentNotes`),
         namingNote: optionalString(record.namingNote, `${path}.namingNote`),
+        refinedEvidence: record.refinedEvidence === undefined ? undefined : record.refinedEvidence === true,
         cover: parseScreenshots(record.cover === undefined ? undefined : [record.cover], `${path}.cover`)?.[0],
         technicalEvidence,
         diagram,
@@ -514,6 +517,7 @@ const curatedProjectData = [
         ],
         liveUrl: "https://platenpdf.com",
         namingNote: "Platen PDF is the product; the repositories are named pdfnest.",
+        refinedEvidence: true,
     },
     {
         slug: "banking-platform",
