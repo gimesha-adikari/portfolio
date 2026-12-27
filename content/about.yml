@@ -54,7 +54,7 @@ stack:
     subtext: "Native Android applications with modern architecture"
   - category: "AI & Machine Learning"
     icon: "icon-[tabler--brain]"
-    items: "Python, FastAPI, ONNX Runtime, OpenCV, OCR"
+    items: "Python, FastAPI, OpenCV, OCR"
     subtext: "Document OCR, image processing, computer vision, face verification, ML inference APIs"
   - category: "Document Processing"
     icon: "icon-[tabler--file-text]"
@@ -76,9 +76,9 @@ selected_work:
       application, Kotlin/Android client, and FastAPI KYC service.
   - title: "AI Verification Service"
     description: >
-      FastAPI microservice implementing face matching,
-      liveness detection, OCR, and ONNX-based inference
-      for digital identity verification.
+      FastAPI microservice for identity checks, covering face matching,
+      liveness detection, and OCR. It uses simple built-in checks by default,
+      with optional ONNX models.
 
 skills:
   - category: "Backend"
@@ -92,7 +92,7 @@ skills:
     desc: "Kotlin, Jetpack Compose, Retrofit, Material Design"
   - category: "AI & Machine Learning"
     icon: "icon-[tabler--brain]"
-    desc: "Python, FastAPI, ONNX Runtime, OpenCV, OCR, Computer Vision"
+    desc: "Python, FastAPI, OpenCV, OCR, Computer Vision, ONNX Runtime (optional models)"
   - category: "Document Processing"
     icon: "icon-[tabler--file-text]"
     desc: "PDF editing, PDF conversion, OCR, image processing, document rendering, metadata management, watermarking, digital signatures"
